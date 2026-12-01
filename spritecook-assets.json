@@ -1,0 +1,50 @@
+[
+  {
+    "asset_id": "2981aca8-7245-4273-9711-299d573301a5",
+    "sha12": "6988afa6e522",
+    "label": "Farmerin Grundfigur (vorne)",
+    "file": "game/assets/character/farmerin/basis.png"
+  },
+  {
+    "asset_id": "83d8bb81-923a-4bcf-954a-0052dfa4334d",
+    "sha12": "f60dde8cd971",
+    "label": "Farmerin Stand unten-rechts",
+    "file": "game/assets/character/farmerin/stand_unten_rechts.png"
+  },
+  {
+    "asset_id": "fdba4cf7-9519-4594-9508-f216b6477a7a",
+    "sha12": "9ea9253d27b8",
+    "label": "Farmerin Stand oben-rechts",
+    "file": "game/assets/character/farmerin/stand_oben_rechts.png"
+  },
+  {
+    "asset_id": "c7d45663-8d15-4234-8801-aa1e1b452c4d",
+    "sha12": "5a76a17713a9",
+    "label": "Farmerin Gehen unten",
+    "file": "game/assets/character/farmerin/gehen_unten.png"
+  },
+  {
+    "asset_id": "dcb0eba4-281c-44c4-916a-5e3b6c465140",
+    "sha12": "7b7d0e59a6a0",
+    "label": "Farmerin Gehen oben",
+    "file": "game/assets/character/farmerin/gehen_oben.png"
+  },
+  {
+    "asset_id": "20727e3b-9984-4d22-aa44-2c6343aeabbb",
+    "sha12": "8bd72dac5aef",
+    "label": "Farmerin Gehen rechts",
+    "file": "game/assets/character/farmerin/gehen_rechts.png"
+  },
+  {
+    "asset_id": "0bbc80b8-2640-41a8-af39-ec319eb3beb9",
+    "sha12": "32f4cf92fb0f",
+    "label": "Farmerin Gehen unten-rechts",
+    "file": "game/assets/character/farmerin/gehen_unten_rechts.png"
+  },
+  {
+    "asset_id": "af1c930d-53ed-4c51-bd85-af5a88a73d6c",
+    "sha12": "71356c92735c",
+    "label": "Farmerin Gehen oben-rechts",
+    "file": "game/assets/character/farmerin/gehen_oben_rechts.png"
+  }
+]

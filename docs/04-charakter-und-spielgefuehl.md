@@ -133,3 +133,20 @@ Viele Richtungen und viele Animationen vertragen sich schlecht mit frei kombinie
 
 - **Traumtafel:** Jeder Spieler wählt einen eigenen Traum (Meisteranglerin, Sternekoch, Züchter, Sammlerin, Tierfreund). Daraus ergeben sich persönliche Langzeitziele und passende Belohnungen – wichtig, damit im Koop jeder seine eigene Rolle findet.
 - **Kleine Momente:** Zufällige Ereignisse (ein Kalb wird geboren, ein Wanderzirkus kommt, ein Glimmling folgt dir einen Tag lang) halten den Alltag frisch.
+
+## 8. Ergebnis des ersten Tests (Weg A)
+
+![Geh-Animation in 8 Richtungen](vorschau/gehen_8_richtungen.gif)
+
+Erzeugt mit SpriteCook: Grundfigur, zwei Diagonal-Ansichten und fünf Geh-Zyklen à 8 Bilder (184 Credits). Die linken drei Richtungen sind gespiegelt. Dateien liegen in `game/assets/character/farmerin/`, die SpriteCook-Kennungen in `spritecook-assets.json`.
+
+**Was gut funktioniert**
+
+- Figur, Outfit und Farben bleiben über alle Ansichten hinweg gleich.
+- Seitlich und unten-seitlich laufen sauber.
+
+**Was nachgebessert werden muss**
+
+- Die Grundfigur steht leicht schräg. Dadurch sehen „unten“ und „unten-seitlich“ fast gleich aus, und „oben“ ist ebenfalls leicht gedreht. Nötig ist eine streng frontale und eine streng rückwärtige Ansicht.
+- „Oben-seitlich“ dreht sich während des Zyklus weiter zur Seite und wird dabei etwas größer – muss neu erzeugt werden.
+- Die Figur ist rund 170 Pixel hoch, geplant waren 48. Diese Detailtiefe entspricht dem Referenzbild, passt aber nicht zu 32×32-Kacheln. Entweder wird das Raster größer (z. B. 64er-Kacheln bei 1280×720 interner Auflösung) oder die Figur wird kleiner und schlichter neu erzeugt.
