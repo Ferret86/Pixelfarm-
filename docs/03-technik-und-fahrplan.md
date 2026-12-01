@@ -7,10 +7,10 @@
 | **Godot 4** | Spiel-Engine | **Empfohlen.** Beste 2D-Unterstützung, kostenlos, keine Lizenzgebühren, schlanke Projekte, SpriteCook exportiert direkt Godot-Pakete |
 | **SpriteCook** | Figuren, Animationen, Tilesets, UI | **Kernwerkzeug** für die Grafik |
 | **Pixel-Editor** (Aseprite, kostenpflichtig, oder Pixelorama, kostenlos) | Feinschliff, Korrekturen, Sonderanimationen | **Nötig** – KI-Assets brauchen Nacharbeit, damit alles aus einem Guss wirkt |
-| **Blender** | Optional: Trailer, vorgerenderte große Objekte (z. B. Zug, Windmühle) als Vorlage | Später, nicht für den Start |
+| **Blender** | Spielfigur: Basismodell, Kleidung, Frisuren (siehe Dokument 04); später Trailer | **Nötig** für den Figuren-Editor |
 | **Unity** | Alternative Engine | Möglich, aber ohne Vorteil für dieses Projekt |
 | **Unreal Engine** | 3D-Engine | Für 2D-Pixel-Art ungeeignet |
-| **Mixamo** | Animationen für 3D-Figuren | Nur für den Ausweichweg „3D-Figur als Pixel-Vorlage“ (siehe Dokument 04) |
+| **Mixamo** | Skelett und Grundbewegungen der Spielfigur | **Nötig** für den Figuren-Editor |
 
 **Kosten zum Einplanen:** Steam-Direct-Gebühr (einmalig ca. 100 USD pro Spiel), SpriteCook-Guthaben, ggf. Aseprite, Musik/Sound.
 
@@ -19,7 +19,7 @@
 ## 2. Grafik-Vorgaben
 
 - **Kachelgröße:** 32×32 Pixel
-- **Figuren:** ca. 32×48 Pixel, 8 Blickrichtungen (5 gezeichnete Ansichten, Rest gespiegelt) – Details in [Dokument 04](04-charakter-und-spielgefuehl.md)
+- **Figuren:** anpassbare 3D-Basisfigur, als Pixel-Art dargestellt, 8 oder mehr Blickrichtungen – Details in [Dokument 04](04-charakter-und-spielgefuehl.md)
 - **Interne Auflösung:** 640×360, ganzzahlig skaliert (×3 = Full HD, ×6 = 4K) – so bleibt jedes Pixel scharf
 - **Palette:** warme, begrenzte Farbpalette (ca. 48–64 Farben), pro Jahreszeit leicht verschoben
 - **Perspektive:** Top-down mit leichter Schrägsicht wie im Referenzbild

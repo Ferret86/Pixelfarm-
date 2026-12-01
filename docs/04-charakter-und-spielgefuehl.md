@@ -71,28 +71,68 @@ Warte-Gesten, Wetterreaktionen, Übergänge, Emotes
 
 Zum Umfang: Stufe 1 bedeutet rund 8 × 5 × 8 = **320 Einzelbilder**, alle Stufen zusammen deutlich über 1.500. Deshalb wird stufenweise gearbeitet.
 
-## 5. Wie die Animationen entstehen – zwei Wege
+## 5. Figuren-Editor: anpassbare Basisfigur
 
-### Weg A – SpriteCook + Handarbeit (empfohlen)
+**Entscheidung:** Der Spieler gestaltet seine Figur selbst – Körper, Gesicht, Frisur und Kleidung sind frei kombinierbar. Die Figur aus dem ersten Test (Abschnitt 8) entsprach nicht dem gewünschten Aussehen und wird nicht weiterverwendet.
 
-- SpriteCook liefert Grundfigur, die vier Hauptansichten sowie Geh- und Renn-Zyklen direkt. Diagonalen und Farm-Aktionen entstehen über Drehung und eigene Animationen.
-- Nacharbeit im Pixel-Editor: Schlüsselposen angleichen, Übergänge säubern.
-- **Vorteil:** Sieht aus wie das Referenzbild – handgemalter Pixel-Charme.
-- **Nachteil:** Jede neue Animation mal 5 Ansichten kostet Guthaben und Nacharbeit.
+### Was einstellbar sein soll
 
-### Weg B – 3D-Figur als Pixel-Vorlage (Blender + Mixamo)
+| Bereich | Optionen |
+|---|---|
+| **Körper** | Körperbau, Größe, Hautton |
+| **Gesicht** | Augenform und -farbe, Brauen, Mund, Nase, Wangen, Sommersprossen, Bart |
+| **Haare** | Frisur, Farbe, Pony, Zopf |
+| **Kleidung** | Oberteil, Unterteil, Schuhe, Handschuhe – jeweils mit Farbwahl |
+| **Extras** | Hut, Brille, Halstuch, Rucksack, Schmuck |
 
-- Figur in Blender als einfaches 3D-Modell, Bewegungen aus Mixamo, Ausgabe als Pixel-Bilder aus beliebig vielen Winkeln.
-- **Vorteil:** Beliebig viele Richtungen und perfekt weiche Übergänge praktisch gratis; neue Kleidung ist schnell gemacht.
-- **Nachteil:** Wirkt leicht „gerendert“ statt gemalt; Farm-Aktionen gibt es bei Mixamo kaum, sie müssten selbst animiert werden; braucht 3D-Kenntnisse.
+Neue Kleidung und Frisuren sind Belohnungen im Spiel (Schneiderin, Feste, Erfolge, selbst gefärbte Stoffe).
 
-**Vorgehen:** In Etappe 0 Weg A mit der Geh-Animation in 8 Richtungen testen. Überzeugt das Ergebnis, bleibt es dabei. Weg B ist die Ausweichlösung.
+### Warum das den Herstellungsweg ändert
 
-## 6. Folge für den Figuren-Editor
+Mit gezeichneten Sprites müsste **jedes Einzelteil für jedes Bild jeder Animation in jeder Richtung** passgenau vorliegen: 20 Frisuren × über 1.500 Bilder sind 30.000 Bilder – nur für die Haare. KI-Werkzeuge wie SpriteCook erzeugen ganze Figuren, aber keine pixelgenau deckungsgleichen Einzelteile. Von Hand ist das für ein kleines Team nicht zu schaffen.
 
-Viele Richtungen und viele Animationen vertragen sich schlecht mit frei kombinierbaren Einzelteilen (jede Frisur und jedes Hemd müsste für jedes der über 1.500 Bilder gezeichnet werden).
+### Lösung: 3D-Figur, als Pixel-Art dargestellt
 
-**Empfehlung:** Statt Baukasten eine Auswahl **fertiger Figuren mit kompletten Outfits**, die als Ganzes umgefärbt und umgestaltet werden (SpriteCook kann eine Figur samt aller Animationen neu einkleiden). Dazu frei wählbare Farben für Haare, Haut und Kleidung. Neue Outfits sind im Spiel Belohnungen (Schneiderin im Dorf, Feste).
+Die Spielfigur ist intern ein 3D-Modell mit Skelett. Das Spiel zeigt sie in niedriger Auflösung mit Umrisslinie und flächigen Farben, sodass sie wie Pixel-Art aussieht und sich in die 2D-Welt einfügt.
+
+| Wunsch | Wie die 3D-Figur ihn erfüllt |
+|---|---|
+| Anpassbarer Körper | Regler für Körperbau und Größe (Formschlüssel) |
+| Gesichtsmerkmale | Austauschbare Augen-, Mund- und Brauen-Texturen, Farbwahl |
+| Kleidung und Frisuren | Einzelne Teile, die am selben Skelett hängen – jede Animation funktioniert automatisch mit jedem Teil |
+| 8 oder mehr Blickrichtungen | Beliebig viele Winkel ohne Mehraufwand |
+| Nahtlose Übergänge | Echte Überblendung zwischen Bewegungen statt vorgezeichneter Zwischenbilder |
+| Neue Animationen | Einmal erstellen, gilt für alle Figuren und Outfits |
+
+Damit es nach Pixel-Art aussieht und nicht nach 3D:
+
+- Darstellung in kleiner Auflösung, ganzzahlig vergrößert
+- Animation in 12 Schritten pro Sekunde statt stufenlos
+- Drehung rastet auf 8 oder 16 Richtungen ein
+- Dunkle Umrisslinie, wenige Farbstufen pro Fläche, feste Farbpalette
+
+### Werkzeuge für diesen Weg
+
+- **Blender:** Basisfigur, Kleidung, Frisuren modellieren und anpassen
+- **Mixamo:** Skelett automatisch einsetzen; fertige Grundbewegungen (stehen, gehen, rennen, tragen, sitzen). Farm-Aktionen sind dort nur teilweise vorhanden und müssen ergänzt werden
+- **Fertige Basisfiguren als Startpunkt** (am PC zu prüfen): VRoid Studio (kostenlos, Anime-Stil wie im Referenzbild, bringt Körper-, Gesichts-, Frisur- und Kleidungsregler mit) oder MPFB/MakeHuman für Blender (frei nutzbar, realistischere Proportionen)
+- **Godot:** stellt die 3D-Figur in einem kleinen Bildausschnitt dar und setzt sie in die 2D-Welt
+- **SpriteCook:** weiterhin für Welt, Kacheln, Gebäude, Pflanzen, Tiere, Gegenstände und Oberfläche
+
+### Ehrliche Einschränkungen
+
+- Die Figur wirkt etwas „sauberer“ als handgemalte Pixel-Art. Ob das zum Rest der Welt passt, zeigt nur ein Test.
+- Tiere und Dorfbewohner sollten für einen einheitlichen Look denselben Weg gehen – oder bewusst als gezeichnete Sprites bleiben, wenn der Test zeigt, dass beides nebeneinander funktioniert.
+- Dieser Weg braucht Arbeit am PC in Blender; vom Smartphone aus lässt er sich nur planen.
+
+## 6. Nächster Test für die Figur
+
+1. Basisfigur im gewünschten Stil am PC erstellen (VRoid Studio oder Blender).
+2. Skelett und Geh-Animation über Mixamo.
+3. In Godot als Pixel-Darstellung auf eine Wiese aus SpriteCook-Kacheln setzen.
+4. Zwei Frisuren und zwei Outfits tauschen.
+
+Überzeugt das Bild, wird der Weg festgelegt.
 
 ## 7. Weitere Gameplay-Vorschläge
 
@@ -134,7 +174,7 @@ Viele Richtungen und viele Animationen vertragen sich schlecht mit frei kombinie
 - **Traumtafel:** Jeder Spieler wählt einen eigenen Traum (Meisteranglerin, Sternekoch, Züchter, Sammlerin, Tierfreund). Daraus ergeben sich persönliche Langzeitziele und passende Belohnungen – wichtig, damit im Koop jeder seine eigene Rolle findet.
 - **Kleine Momente:** Zufällige Ereignisse (ein Kalb wird geboren, ein Wanderzirkus kommt, ein Glimmling folgt dir einen Tag lang) halten den Alltag frisch.
 
-## 8. Ergebnis des ersten Tests (Weg A)
+## 8. Ergebnis des ersten Tests (gezeichnete Sprites – verworfen)
 
 ![Geh-Animation in 8 Richtungen](vorschau/gehen_8_richtungen.gif)
 
