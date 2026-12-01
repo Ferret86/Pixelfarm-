@@ -1,0 +1,134 @@
+# 03 – Technik & Fahrplan
+
+## 1. Welche Werkzeuge?
+
+| Werkzeug | Einsatz | Urteil |
+|---|---|---|
+| **Godot 4** | Spiel-Engine | **Empfohlen.** Beste 2D-Unterstützung, kostenlos, keine Lizenzgebühren, schlanke Projekte, SpriteCook exportiert direkt Godot-Pakete |
+| **SpriteCook** | Figuren, Animationen, Tilesets, UI | **Kernwerkzeug** für die Grafik |
+| **Pixel-Editor** (Aseprite, kostenpflichtig, oder Pixelorama, kostenlos) | Feinschliff, Korrekturen, Sonderanimationen | **Nötig** – KI-Assets brauchen Nacharbeit, damit alles aus einem Guss wirkt |
+| **Blender** | Optional: Trailer, vorgerenderte große Objekte (z. B. Zug, Windmühle) als Vorlage | Später, nicht für den Start |
+| **Unity** | Alternative Engine | Möglich, aber ohne Vorteil für dieses Projekt |
+| **Unreal Engine** | 3D-Engine | Für 2D-Pixel-Art ungeeignet |
+| **Mixamo** | Animationen für 3D-Figuren | Für 2D-Pixel-Art nicht nötig |
+
+**Kosten zum Einplanen:** Steam-Direct-Gebühr (einmalig ca. 100 USD pro Spiel), SpriteCook-Guthaben, ggf. Aseprite, Musik/Sound.
+
+---
+
+## 2. Grafik-Vorgaben
+
+- **Kachelgröße:** 32×32 Pixel
+- **Figuren:** ca. 32×48 Pixel, 4 Blickrichtungen (Ausbau auf 8 möglich)
+- **Interne Auflösung:** 640×360, ganzzahlig skaliert (×3 = Full HD, ×6 = 4K) – so bleibt jedes Pixel scharf
+- **Palette:** warme, begrenzte Farbpalette (ca. 48–64 Farben), pro Jahreszeit leicht verschoben
+- **Perspektive:** Top-down mit leichter Schrägsicht wie im Referenzbild
+- **Stiltreue:** Ein Stil-Leitbild (Referenzbild + erste abgenommene Assets) wird in SpriteCook als Vorlage gespeichert und bei jeder Generierung mitgegeben
+
+### Animationsliste Spielfigur (Mindestumfang)
+
+Stehen, Gehen, Rennen, Hacken, Gießen, Säen, Ernten, Axt, Spitzhacke, Angel auswerfen, Angel warten, Angel drillen, Fang hochhalten, Tragen, Streicheln, Essen, Sitzen, Schlafen, Jubeln, Winken – jeweils in 4 Richtungen.
+
+---
+
+## 3. So entsteht der Wow-Effekt
+
+Der Eindruck „diese Welt lebt“ kommt weniger von einzelnen Sprites als von vielen kleinen Bewegungen und gutem Licht.
+
+### Licht & Atmosphäre
+
+- **Dynamischer Tag-Nacht-Verlauf** mit Farbverläufen (goldene Stunde, blaue Stunde, Mondlicht)
+- **Echte 2D-Lichtquellen** mit Schatten: Laternen, Fenster, Lagerfeuer, Glimmlinge
+- **Normal Maps** auf wichtigen Sprites, damit Licht plastisch wirkt
+- **Wolkenschatten**, die langsam über die Landschaft ziehen
+- **Lichtstrahlen** durch Baumkronen, Morgennebel, Hitzeflimmern
+
+### Bewegung überall
+
+- **Wind-Shader:** Gras, Getreide, Baumkronen und Wäsche wiegen sich; Böen laufen als Welle durchs Feld
+- **Pflanzen reagieren:** Gras und Feldfrüchte biegen sich, wenn man hindurchläuft
+- **Wasser-Shader:** Wellen, Spiegelungen, Uferschaum, Ringe bei Regen und Fischen
+- **Partikel:** Blütenblätter, Laub, Pollen, Schnee, Rauch, Staub beim Rennen, Wasserspritzer
+- **Umgebungstiere:** Vögel fliegen auf, Schmetterlinge, Frösche, Eichhörnchen, springende Fische
+- **Wetter:** Niesel, Gewitter, Nebel, Schnee; Pfützen mit Spiegelung, nasse dunklere Böden
+
+### Spielgefühl („Juice“)
+
+- Stauchen und Strecken bei Werkzeugschlägen, Ernte hüpft heraus
+- Sanfte Kamera, leichtes Wackeln bei schweren Aktionen
+- Befriedigende Sounds für jede Handlung
+- Liebevoll animierte Oberfläche (aufploppende Fenster, wackelnde Symbole)
+
+### Fortschritt = mehr Leben
+
+Jede entzündete Laterne schaltet in ihrer Region zusätzliche Animationsebenen frei (mehr Tiere, Lichter, Blüten, Glimmlinge). Technisch: ein „Lebendigkeits“-Wert pro Region, der Partikel, Tiere und Licht steuert.
+
+---
+
+## 4. Multiplayer-Technik
+
+- **GodotSteam** bindet Steamworks an (Freundesliste, Lobbys, Einladungen, Erfolge, Cloud-Speicherstände).
+- **Verbindung:** Steam-Netzwerk (Relay) – keine Portfreigaben, keine eigenen Server, keine Serverkosten.
+- **Modell:** Host-autoritativ. Der Host berechnet die Welt, Mitspieler senden Eingaben und erhalten den Zustand.
+- **Speichern:** Welt beim Host (plus Steam Cloud), Figuren der Mitspieler in der Welt des Hosts.
+- **Große Welt:** Aufteilung in Regionen/Abschnitte, die nachgeladen werden; simuliert werden nur Bereiche mit Spielern, der Rest wird beim Betreten „nachgerechnet“ (z. B. Pflanzenwachstum über vergangene Tage).
+
+**Wichtig:** Multiplayer muss **von Anfang an** mitgebaut werden. Ein fertiges Einzelspieler-Spiel nachträglich umzubauen ist der teuerste Fehler bei solchen Projekten.
+
+---
+
+## 5. Fahrplan
+
+Ehrliche Einordnung: Ein Farmspiel mit großer Welt und Multiplayer ist ein Mehrjahresprojekt. Der Weg dorthin führt über kleine, spielbare Etappen – jede davon ist für sich ein Erfolg.
+
+### Etappe 0 – Stil finden
+
+- Stil-Leitbild: Spielfigur, ein Kachelset (Gras/Erde/Wasser), Haus, 3 Pflanzen, Werkzeugleiste
+- Entscheidung über Palette und Figurengröße
+- **Ergebnis:** ein Standbild, das wie das fertige Spiel aussieht
+
+### Etappe 1 – Kernschleife (Prototyp)
+
+- Laufen, hacken, säen, gießen, wachsen, ernten, schlafen, verkaufen
+- Inventar, Werkzeugleiste, Tag-Nacht-Verlauf
+- Zwei Spieler können sich bereits über Steam verbinden
+- **Ergebnis:** 10 Minuten Spaß auf einem kleinen Hof
+
+### Etappe 2 – Vertikaler Schnitt
+
+- Hof + Dorf + ein Stück See, eine Jahreszeit
+- Angeln, Kochen, 3 Dorfbewohner, Markttag, erster Zug
+- Volle Wow-Politur für diesen kleinen Ausschnitt (Licht, Wind, Wasser, Wetter)
+- **Ergebnis:** Material für Trailer und Steam-Seite
+
+### Etappe 3 – Steam-Seite & Demo
+
+- Steam-Seite online, Wunschlisten sammeln
+- Demo mit Prolog und Akt 1, Teilnahme am Steam Next Fest
+
+### Etappe 4 – Inhalte ausbauen
+
+- Alle vier Jahreszeiten, Regionen 2–4, Sortenzucht, Feste, Tiere
+- Geschlossene Tests mit Freunden
+
+### Etappe 5 – Early Access
+
+- Start mit Akt 1–2 und vier Regionen
+- Regionen 5–7 und Akt 3–4 als große Updates
+
+---
+
+## 6. Projektstruktur (geplant)
+
+```
+Pixelfarm-/
+├── docs/            Design, Drehbuch, Technik (dieses Verzeichnis)
+├── game/            Godot-Projekt
+│   ├── assets/      Sprites, Tilesets, Audio
+│   ├── scenes/      Welt, Figuren, UI
+│   ├── scripts/     Spiellogik
+│   └── data/        Pflanzen, Fische, Rezepte, Dialoge als Datendateien
+└── README.md
+```
+
+Inhalte wie Pflanzen, Fische, Rezepte und Dialoge werden als Datendateien angelegt, damit neue Inhalte ohne Programmieränderung hinzukommen können.
