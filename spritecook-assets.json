@@ -46,5 +46,23 @@
     "sha12": "71356c92735c",
     "label": "Farmerin Gehen oben-rechts",
     "file": "game/assets/character/farmerin/gehen_oben_rechts.png"
+  },
+  {
+    "asset_id": "d2b46a4f-13ea-4930-aeba-a88b8a928b45",
+    "sha12": "29d6fec6ef84",
+    "label": "Stil-Referenz (hochgeladen)",
+    "file": "docs/referenz/stil-referenz.png"
+  },
+  {
+    "asset_id": "4f9b47fe-64bd-4d83-9faf-3104172aecd4",
+    "sha12": "6f8ae5481028",
+    "label": "Figur Anime-Stil A",
+    "file": "game/assets/character/stil-leitbild/anime_a.png"
+  },
+  {
+    "asset_id": "e83e18f6-86b9-4e81-9abd-0dbf4d397076",
+    "sha12": "d1ff64dbf8a0",
+    "label": "Figur Anime-Stil B",
+    "file": "game/assets/character/stil-leitbild/anime_b.png"
   }
 ]

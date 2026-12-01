@@ -75,6 +75,12 @@ Zum Umfang: Stufe 1 bedeutet rund 8 × 5 × 8 = **320 Einzelbilder**, alle Stufe
 
 **Entscheidung:** Der Spieler gestaltet seine Figur selbst – Körper, Gesicht, Frisur und Kleidung sind frei kombinierbar. Die Figur aus dem ersten Test (Abschnitt 8) entsprach nicht dem gewünschten Aussehen und wird nicht weiterverwendet.
 
+### Stil-Leitbild: Anime
+
+Die Figur soll dem Referenzbild entsprechen: große ausdrucksstarke Augen mit Glanzlichtern, kleine Nase, offenes Lächeln, gerötete Wangen, voluminöses Haar mit langen Strähnen, weiche Schattierung. Diese beiden Entwürfe (aus dem Referenzbild abgeleitet) sind die Zielvorgabe für die 3D-Basisfigur:
+
+![Figur im Anime-Stil](vorschau/figur-anime-stil.png)
+
 ### Was einstellbar sein soll
 
 | Bereich | Optionen |
