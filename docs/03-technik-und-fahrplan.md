@@ -10,7 +10,7 @@
 | **Blender** | Optional: Trailer, vorgerenderte große Objekte (z. B. Zug, Windmühle) als Vorlage | Später, nicht für den Start |
 | **Unity** | Alternative Engine | Möglich, aber ohne Vorteil für dieses Projekt |
 | **Unreal Engine** | 3D-Engine | Für 2D-Pixel-Art ungeeignet |
-| **Mixamo** | Animationen für 3D-Figuren | Für 2D-Pixel-Art nicht nötig |
+| **Mixamo** | Animationen für 3D-Figuren | Nur für den Ausweichweg „3D-Figur als Pixel-Vorlage“ (siehe Dokument 04) |
 
 **Kosten zum Einplanen:** Steam-Direct-Gebühr (einmalig ca. 100 USD pro Spiel), SpriteCook-Guthaben, ggf. Aseprite, Musik/Sound.
 
@@ -19,15 +19,11 @@
 ## 2. Grafik-Vorgaben
 
 - **Kachelgröße:** 32×32 Pixel
-- **Figuren:** ca. 32×48 Pixel, 4 Blickrichtungen (Ausbau auf 8 möglich)
+- **Figuren:** ca. 32×48 Pixel, 8 Blickrichtungen (5 gezeichnete Ansichten, Rest gespiegelt) – Details in [Dokument 04](04-charakter-und-spielgefuehl.md)
 - **Interne Auflösung:** 640×360, ganzzahlig skaliert (×3 = Full HD, ×6 = 4K) – so bleibt jedes Pixel scharf
 - **Palette:** warme, begrenzte Farbpalette (ca. 48–64 Farben), pro Jahreszeit leicht verschoben
 - **Perspektive:** Top-down mit leichter Schrägsicht wie im Referenzbild
 - **Stiltreue:** Ein Stil-Leitbild (Referenzbild + erste abgenommene Assets) wird in SpriteCook als Vorlage gespeichert und bei jeder Generierung mitgegeben
-
-### Animationsliste Spielfigur (Mindestumfang)
-
-Stehen, Gehen, Rennen, Hacken, Gießen, Säen, Ernten, Axt, Spitzhacke, Angel auswerfen, Angel warten, Angel drillen, Fang hochhalten, Tragen, Streicheln, Essen, Sitzen, Schlafen, Jubeln, Winken – jeweils in 4 Richtungen.
 
 ---
 

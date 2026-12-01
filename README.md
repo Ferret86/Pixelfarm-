@@ -15,6 +15,7 @@ Du übernimmst einen verlassenen Hof in einem Tal, das langsam einschläft – u
 | [01 – Game Design](docs/01-game-design.md) | Vision, Spielschleifen, alle Systeme (Farm, Angeln, Kochen, Markt, Multiplayer), Langzeitmotivation |
 | [02 – Drehbuch](docs/02-drehbuch.md) | Welt, Figuren, Story in Akten, Schlüsselszenen, Feste |
 | [03 – Technik & Fahrplan](docs/03-technik-und-fahrplan.md) | Engine-Wahl, Grafik-Pipeline, „Wow-Effekt“-Technik, Steam-Multiplayer, Meilensteine |
+| [04 – Charakter, Animation & Spielgefühl](docs/04-charakter-und-spielgefuehl.md) | 8 Blickrichtungen, nahtlose Übergänge, Animationsliste, weitere Gameplay-Ideen |
 
 ## Kurzfassung der wichtigsten Entscheidungen
 
