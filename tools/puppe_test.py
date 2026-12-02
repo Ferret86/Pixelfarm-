@@ -1,6 +1,6 @@
 """Gliederpuppen-Test.
 
-Zerlegt die deckungsgleichen Quellbilder (unten_rechts, seite, hinten) in Teile und
+Zerlegt die deckungsgleichen Quellbilder (unten, unten_links, seite, hinten) in Teile und
 rendert eine Geh-Animation mit tauschbaren Frisuren, Outfits und Hut.
 Aufruf: python3 tools/puppe_test.py
 """
@@ -196,12 +196,13 @@ class Unten(Schreiten):
         return fill_holes(self.cut(s, lambda x, y, p: y <= 49 and not near(p, z.getpixel((x, y)))), s)
 
 
-class UntenRechts(Schreiten):
-    """Diagonale nach vorne rechts. Das linke Bein im Bild ist das kameranahe und liegt vorn."""
-    name = 'unten_rechts'; W, H = 72, 88
+class UntenLinks(Schreiten):
+    """Diagonale nach vorne links (die gewaehlte Grundfigur schaut nach links unten).
+    Das rechte Bein im Bild ist das kameranahe und liegt vorn."""
+    name = 'unten_links'; W, H = 72, 88
     LEG_TOP, SPLIT_X, KNIE_Y, ARM_TOP = 64, 35, 70, 52
-    TIEFE, SEIT = 2, 1.6
-    BEINFOLGE = ('r', 'l')
+    TIEFE, SEIT = 2, -1.6
+    BEINFOLGE = ('l', 'r')
     HUTFARBEN = {(236, 181, 101), (199, 133, 66), (174, 109, 60), (156, 93, 52), (111, 60, 43)}
 
     def __init__(self):
@@ -311,7 +312,7 @@ class Seite(View):
 
 def render(path, views, rows, cell=(96, 108), scale=3, ms=100):
     """rows: Liste von (outfit, haar, hut); Spalten: unten, unten-rechts, rechts, oben, links, unten-links."""
-    V = views; cols = [(V['unten'], False), (V['unten_rechts'], False), (V['seite'], False), (V['hinten'], False), (V['seite'], True), (V['unten_rechts'], True)]
+    V = views; cols = [(V['unten'], False), (V['unten_links'], True), (V['seite'], False), (V['hinten'], False), (V['seite'], True), (V['unten_links'], False)]
     frames = []
     for i in range(N):
         bg = Image.new('RGBA', (cell[0] * len(cols), cell[1] * len(rows)), (104, 158, 80, 255))
@@ -332,10 +333,10 @@ def render(path, views, rows, cell=(96, 108), scale=3, ms=100):
     return frames
 
 
-Unten.FEET, UntenRechts.FEET, Hinten.FEET, Seite.FEET = 92, 82, 92, 92          # Zeile der Fusssohle im jeweiligen Bild
+Unten.FEET, UntenLinks.FEET, Hinten.FEET, Seite.FEET = 92, 82, 92, 92          # Zeile der Fusssohle im jeweiligen Bild
 
 if __name__ == '__main__':
-    views = {v.name: v.build() for v in (Unten(), UntenRechts(), Seite(), Hinten())}
+    views = {v.name: v.build() for v in (Unten(), UntenLinks(), Seite(), Hinten())}
     rows = [('karohemd', 'zopf', True), ('karohemd', 'bob', False)]
     fr = render(ROOT + '/docs/vorschau/gliederpuppe-gehen.gif', views, rows[:2])
     chk = os.environ.get('PUPPE_CHECK')

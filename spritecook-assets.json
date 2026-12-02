@@ -105,19 +105,19 @@
     "asset_id": "ab74b7cf-7ae4-462f-bae9-64542b4aec83",
     "sha12": "0d3606180626",
     "label": "Puppe Quelle: ohne Hut, Zopf",
-    "file": "game/assets/character/puppe/quelle/unten_rechts/zopf.png"
+    "file": "game/assets/character/puppe/quelle/unten_links/zopf.png"
   },
   {
     "asset_id": "3d2f104d-a0b7-4b3f-92d1-c7f424911889",
     "sha12": "590a28e425c4",
     "label": "Puppe Quelle: Bob",
-    "file": "game/assets/character/puppe/quelle/unten_rechts/bob.png"
+    "file": "game/assets/character/puppe/quelle/unten_links/bob.png"
   },
   {
     "asset_id": "013b2324-607c-4a3c-8510-40b13a91ad96",
     "sha12": "8f5331bf9897",
     "label": "Puppe Quelle: Latzhose",
-    "file": "game/assets/character/puppe/quelle/unten_rechts/latzhose.png"
+    "file": "game/assets/character/puppe/quelle/unten_links/latzhose.png"
   },
   {
     "asset_id": "29881c99-4bbc-4fce-924b-00cce6842b78",
@@ -183,25 +183,25 @@
     "asset_id": "2fd0eed7-ea26-40d4-9b44-040c31bba0c7",
     "sha12": "8a83ea0cef7d",
     "label": "Puppe Quelle: vorne/karohemd_kontakt",
-    "file": "game/assets/character/puppe/quelle/unten_rechts/karohemd_kontakt.png"
+    "file": "game/assets/character/puppe/quelle/unten_links/karohemd_kontakt.png"
   },
   {
     "asset_id": "34886b8c-7288-4549-8cec-467b91a7a264",
     "sha12": "08238ba35dab",
     "label": "Puppe Quelle: vorne/karohemd_passage",
-    "file": "game/assets/character/puppe/quelle/unten_rechts/karohemd_passage.png"
+    "file": "game/assets/character/puppe/quelle/unten_links/karohemd_passage.png"
   },
   {
     "asset_id": "2d6d9a00-d228-49bf-9a70-87e2e081359f",
     "sha12": "fe7ca9ab8355",
     "label": "Puppe Quelle: vorne/latzhose_kontakt",
-    "file": "game/assets/character/puppe/quelle/unten_rechts/latzhose_kontakt.png"
+    "file": "game/assets/character/puppe/quelle/unten_links/latzhose_kontakt.png"
   },
   {
     "asset_id": "2a8acc3d-3201-43c9-8c58-502c5b4f8936",
     "sha12": "313fbb228a78",
     "label": "Puppe Quelle: vorne/latzhose_passage",
-    "file": "game/assets/character/puppe/quelle/unten_rechts/latzhose_passage.png"
+    "file": "game/assets/character/puppe/quelle/unten_links/latzhose_passage.png"
   },
   {
     "asset_id": "f6a204be-e67e-4ee4-b93a-b4e8914e8c91",

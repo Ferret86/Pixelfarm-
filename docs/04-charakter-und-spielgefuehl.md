@@ -127,7 +127,7 @@ Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Karohemd und Bob), j
 
 **Stand**
 
-- Unten, unten-rechts und oben: gemeinsame Geh-Logik aus Gelenken, Beine bewegen sich in die Tiefe, Fuß hebt sich beim Vorschwingen, Arme gegengleich.
+- Unten, unten-links und oben: gemeinsame Geh-Logik aus Gelenken, Beine bewegen sich in die Tiefe, Fuß hebt sich beim Vorschwingen, Arme gegengleich.
 - Seitlich: drehbare Gelenke an Schulter, Hüfte und Knie.
 - Hut: Schattenfläche unter der Krempe; Haare oberhalb der Hutkante werden ausgeblendet, auch in der Bewegung.
 
@@ -143,7 +143,7 @@ Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Karohemd und Bob), j
 
 **Befund**
 
-- Die gewählte Figur steht nicht frontal, sondern schräg nach vorne rechts. Die bisherige „Vorderansicht“ ist in Wahrheit die Diagonale unten-rechts.
+- Die gewählte Figur steht nicht frontal, sondern schaut schräg nach links unten. Die bisherige „Vorderansicht“ ist in Wahrheit die Diagonale unten-links.
 - Für die Geh-Animation wurden Beine gespiegelt. Bei einer schräg stehenden Figur zeigen die Stiefel dadurch abwechselnd nach links und rechts – daher das Schlackern der Füße.
 - Gezeichnete Schrittstellungen kosten Credits pro Outfit, pro Ansicht und pro Animation. Das wächst zu schnell. Gelenke (wie in der Seitenansicht) kosten pro Animation nichts.
 
@@ -154,7 +154,7 @@ Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Karohemd und Bob), j
 | Richtung | Stand | Noch nötig |
 |---|---|---|
 | Unten (streng frontal) | fehlt | Grundfassung, Zopf, Hut |
-| Unten-rechts | vorhanden (bisher „vorne“) | nichts |
+| Unten-links | vorhanden (bisher „vorne“); unten-rechts ist ihre Spiegelung | nichts |
 | Rechts | vorhanden, Bewegung gut | nichts |
 | Oben-rechts | fehlt | Grundfassung, Zopf, Hut |
 | Oben | vorhanden | nichts, sofern sie gerade genug steht |
