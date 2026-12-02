@@ -196,3 +196,20 @@ Erzeugt mit SpriteCook: Grundfigur, zwei Diagonal-Ansichten und fünf Geh-Zyklen
 - Die Grundfigur steht leicht schräg. Dadurch sehen „unten“ und „unten-seitlich“ fast gleich aus, und „oben“ ist ebenfalls leicht gedreht. Nötig ist eine streng frontale und eine streng rückwärtige Ansicht.
 - „Oben-seitlich“ dreht sich während des Zyklus weiter zur Seite und wird dabei etwas größer – muss neu erzeugt werden.
 - Die Figur ist rund 170 Pixel hoch, geplant waren 48. Diese Detailtiefe entspricht dem Referenzbild, passt aber nicht zu 32×32-Kacheln. Entweder wird das Raster größer (z. B. 64er-Kacheln bei 1280×720 interner Auflösung) oder die Figur wird kleiner und schlichter neu erzeugt.
+
+## 9. Figurengröße
+
+**Übliche Größen im Genre**
+
+| Stil | Kachel | Figur | Figur im Verhältnis |
+|---|---|---|---|
+| Klassisch (z. B. Stardew Valley, alte Harvest-Moon-Teile) | 16×16 | ca. 16×32 | 2 Kacheln hoch, etwa 1/8 der Bildhöhe |
+| Moderne, detailreichere Pixel-Art | 32×32 | ca. 32×48 bis 32×64 | 1,5–2 Kacheln hoch, etwa 1/6 der Bildhöhe |
+
+Faustregel: Die Figur ist rund **2 Kacheln hoch und 1 Kachel breit** und nimmt **10–18 % der Bildhöhe** ein. Im Referenzbild sind es über 50 % – das ist eine Nahaufnahme, keine Spielkamera.
+
+![Größenvergleich](vorschau/figurengroesse-vergleich.png)
+
+**Festlegung (Vorschlag):** 32×32-Kacheln, Bildschirm 640×360, Figur **ca. 64 Pixel hoch** (2 Kacheln). Damit das Anime-Gesicht bei dieser Größe lesbar bleibt, bekommt die Figur einen größeren Kopf (etwa 3,5 Köpfe hoch statt 5 wie im Entwurf) und gröbere, klarere Formen. Für Nahaufnahmen (Figuren-Editor, Dialoge, Fang-Pose) wird die Kamera herangezoomt bzw. ein größeres Porträt gezeigt.
+
+Da die Figur als 3D-Modell dargestellt wird, lässt sich die Größe später ohne Neuzeichnen ändern.
