@@ -7,6 +7,8 @@ extends CharacterBody2D
 
 signal schnitt(wo: Vector2)       ## das Sensenblatt schneidet gerade an dieser Stelle
 signal stich(wo: Vector2)         ## der Spaten wendet an dieser Stelle den Boden
+signal saat(wo: Vector2)          ## Saatgut faellt auf diese Stelle
+signal guss(wo: Vector2)          ## die Giesskanne waessert diese Stelle
 
 const SHEETS := "res://assets/character/puppe/sheets/"
 const CELL := Vector2i(176, 144)
@@ -20,7 +22,9 @@ const SPALTE_GEHEN := 1
 const SPALTE_MAEHEN_GEHEN := 9
 const SPALTE_MAEHEN_STAND := 17
 const SPALTE_GRABEN := 25
-const SPALTEN := 33
+const SPALTEN := 49
+# Werkzeuge, die im Stand benutzt werden: erste Spalte der Animation und das Bild, in dem sie wirken
+const STAND_WERKZEUGE := {"spaten": [25, 3], "saatgut": [33, 4], "giesskanne": [41, 3]}
 
 # Eingabewinkel (rechts = 0, im Uhrzeigersinn in 45-Grad-Schritten) -> Zeile im Spritesheet
 const ROW_FOR_OCTANT := [2, 1, 0, 7, 6, 5, 4, 3]
@@ -28,7 +32,7 @@ const ROW_FOR_OCTANT := [2, 1, 0, 7, 6, 5, 4, 3]
 var outfit := "karohemd"
 var frisur := "zopf"
 var hut := true
-var werkzeug := "sense"       # "sense" oder "spaten"
+var werkzeug := "sense"       # "sense", "spaten", "saatgut" oder "giesskanne"
 
 var _body: Sprite2D
 var _head: Sprite2D
@@ -118,8 +122,8 @@ func _physics_process(delta: float) -> void:
 		_anim_time += delta
 	else:
 		_anim_time = 0.0
-	if maeht and werkzeug == "spaten":
-		_moving = false                                    # beim Umgraben bleibt die Figur stehen
+	if maeht and werkzeug in STAND_WERKZEUGE:
+		_moving = false                                    # bei diesen Arbeiten bleibt die Figur stehen
 	velocity = dir * (MAEH_SPEED if maeht else SPEED) if _moving else Vector2.ZERO
 	move_and_slide()
 	_update_frame()
@@ -127,12 +131,14 @@ func _physics_process(delta: float) -> void:
 
 func _update_frame() -> void:
 	var col := 0                                         # Spalte 0 = Ruhepose
-	if maeht and werkzeug == "spaten":
+	if maeht and werkzeug in STAND_WERKZEUGE:
 		var bild := int(_anim_time * MAEH_FPS) % WALK_FRAMES
-		col = SPALTE_GRABEN + bild
-		if bild != _bild_alt and bild == int(_spaten.bild):  # der Stiel wird gehebelt: Boden wenden
-			var st: Array = _spaten.stich[_row]
-			stich.emit(global_position + Vector2(st[0], st[1]))
+		col = STAND_WERKZEUGE[werkzeug][0] + bild
+		if bild != _bild_alt and bild == STAND_WERKZEUGE[werkzeug][1]:   # in diesem Bild wirkt das Werkzeug
+			match werkzeug:
+				"spaten": stich.emit(vor_der_figur())
+				"saatgut": saat.emit(vor_der_figur())
+				"giesskanne": guss.emit(vor_der_figur())
 		_bild_alt = bild
 	elif maeht:
 		var bild := int(_anim_time * MAEH_FPS) % WALK_FRAMES
@@ -148,6 +154,12 @@ func _update_frame() -> void:
 		layer.frame_coords = Vector2i(col, _row)
 	for layer: Sprite2D in [_tool_hinten, _hands_hinten, _tool_vorn, _hands_vorn]:
 		layer.visible = maeht
+
+
+## Stelle am Boden direkt vor der Figur - dort wirken Spaten, Saatgut, Giesskanne und die Ernte.
+func vor_der_figur() -> Vector2:
+	var st: Array = _spaten.stich[_row]
+	return global_position + Vector2(st[0], st[1])
 
 
 func _key(k: Key) -> float:

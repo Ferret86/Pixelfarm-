@@ -364,5 +364,41 @@
     "sha12": "f9995a96f040",
     "label": "Werkzeug: Sense",
     "file": "game/assets/werkzeug/sense.png"
+  },
+  {
+    "asset_id": "6d1483a2-07a3-4b1a-adfa-b0928bfcd5ed",
+    "sha12": "cfc34fad6bab",
+    "label": "moehre_1",
+    "file": "game/assets/feld/moehre_1.png"
+  },
+  {
+    "asset_id": "c73cc087-9767-4e7d-9156-d00552088b34",
+    "sha12": "21e25370bc8a",
+    "label": "moehre_2",
+    "file": "game/assets/feld/moehre_2.png"
+  },
+  {
+    "asset_id": "abc32e86-fd51-4e97-b1d8-193deca29aa5",
+    "sha12": "39dc2960f003",
+    "label": "moehre_3",
+    "file": "game/assets/feld/moehre_3.png"
+  },
+  {
+    "asset_id": "904cba17-2fb1-4d6e-8eb0-d99f575d8c7b",
+    "sha12": "6185ab526993",
+    "label": "moehre_4",
+    "file": "game/assets/feld/moehre_4.png"
+  },
+  {
+    "asset_id": "e97270b9-ca9d-4e2b-8763-5b2e027f0ca4",
+    "sha12": "7cbc3289c065",
+    "label": "moehre_ernte",
+    "file": "game/assets/feld/moehre_ernte.png"
+  },
+  {
+    "asset_id": "84600cba-31b8-4ed0-9239-d29f3d708652",
+    "sha12": "3c5b84aeff40",
+    "label": "giesskanne",
+    "file": "game/assets/werkzeug/giesskanne.png"
   }
 ]

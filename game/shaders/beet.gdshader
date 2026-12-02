@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// Beete: Eine kleine Karte (ein Pixel pro Bodenfeld) sagt, wo umgegraben ist. Der Shader malt dort
+// Beete: Eine kleine Karte (ein Pixel pro Bodenfeld) sagt, wo umgegraben (1) und wo gegossen (2) ist. Der Shader malt dort
 // Erde mit groben Schollen, laesst die Kanten unregelmaessig auslaufen und dunkelt den Rand ab.
 uniform sampler2D karte : filter_nearest;
 uniform vec2 zellen = vec2(31.0, 20.0);     // Groesse der Karte in Feldern
@@ -31,6 +31,7 @@ void fragment() {
 		rand = max(rand, step(zustand(p + vec2(3.0, 0.0)), 0.5));
 		col = mix(col, vec3(0.20, 0.13, 0.08), rand * 0.85);
 		col *= 1.0 - 0.22 * naesse;
+		col *= 1.0 - 0.30 * step(1.5, zustand(p)) * (1.0 - naesse);     // gegossenes Feld ist dunkler
 		COLOR = vec4(col, 1.0);
 	}
 }

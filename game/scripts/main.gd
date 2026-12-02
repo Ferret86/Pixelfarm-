@@ -2,14 +2,17 @@ extends Node2D
 ## Effekt-Demo: Wiese mit Wolkenschatten, Teich mit Spiegelung, Gras im Wind, Bluetenblaetter,
 ## Tag-Nacht-Verlauf mit Laterne und Gluehwuermchen, Regen mit Pfuetzen. Pflanzen und Gegenstaende
 ## sind gemalte Grafiken aus assets/welt/, Wiese und Wasser entstehen im Shader.
-## 1 = Sense, 2 = Spaten; Leertaste halten = Werkzeug benutzen (maehen bzw. umgraben). Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller, R = Regen.
+## 1 = Sense, 2 = Spaten, 3 = Saatgut, 4 = Giesskanne; Leertaste halten = benutzen; E = ernten. Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller, R = Regen.
 
 const Player := preload("res://scripts/player.gd")
 const TAGESLAENGE := 90.0                      # Sekunden fuer einen vollen Tag in der Demo
 const TEICH_POS := Vector2(40, 30)
 const TEICH_GROESSE := Vector2(240, 130)
 const WELT := "res://assets/welt/"
-const HINWEIS := "Pfeiltasten/WASD: gehen   1: Sense   2: Spaten   Leertaste: benutzen   R: Regen   T: Zeit   F/H: Frisur/Hut"
+const HINWEIS := "WASD: gehen   1 Sense  2 Spaten  3 Saatgut  4 Giesskanne   Leertaste: benutzen   E: ernten   R: Regen   T: Zeit"
+const WERKZEUGE := {KEY_1: "sense", KEY_2: "spaten", KEY_3: "saatgut", KEY_4: "giesskanne"}
+const WERKZEUG_NAMEN := {"sense": "Sense", "spaten": "Spaten", "saatgut": "Moehrensaat", "giesskanne": "Giesskanne"}
+const REIF := 4                                # Wachstumsstufe, ab der geerntet werden kann
 const MAEH_ZELLE := 32.0
 const FELD := 32                               # Kantenlaenge eines Bodenfeldes
 const BEET_URSPRUNG := Vector2i(-14, -9)       # linkes oberes Feld der Beetkarte
@@ -49,6 +52,12 @@ var heu := 0
 var soden := 0
 var steine := 0
 var wuermer := 0
+var moehren := 0
+var tag := 1
+var _saat := {}                                # Feld -> {stufe, gegossen, pflanzen}
+var _saat_texturen: Array[Texture2D] = []
+var _feld_wind: ShaderMaterial
+var _hat_geregnet := false
 var _heu_reste := 0
 var _heu_label: Label
 var _hinweis_label: Label
@@ -103,11 +112,19 @@ func _ready() -> void:
 	_hinweis()
 	player.schnitt.connect(maehen)
 	player.stich.connect(umgraben)
+	player.saat.connect(saeen)
+	player.guss.connect(giessen)
+	_saat_vorbereiten()
 	_anzeige()
 
 
 func _process(delta: float) -> void:
+	var vorher := tageszeit
 	tageszeit = fmod(tageszeit + delta * zeitraffer / TAGESLAENGE, 1.0)
+	if tageszeit < vorher:
+		neuer_tag()
+	if regen > 0.5:
+		_hat_geregnet = true
 	var nacht := _nacht()
 	_wetter(delta)
 	_modulate.color = _himmelsfarbe() * Color(1.0 - 0.24 * regen, 1.0 - 0.20 * regen, 1.0 - 0.12 * regen)
@@ -143,10 +160,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		zeitraffer = 12.0 if event.pressed else 1.0
 	if not event.pressed:
 		return
-	if event.physical_keycode == KEY_1 or event.physical_keycode == KEY_2:
-		player.werkzeug = "sense" if event.physical_keycode == KEY_1 else "spaten"
+	if WERKZEUGE.has(event.physical_keycode):
+		player.werkzeug = WERKZEUGE[event.physical_keycode]
 		player.apply_look()
 		_anzeige()
+	elif event.physical_keycode == KEY_E:
+		ernten(player.vor_der_figur())
 	elif event.physical_keycode == KEY_R:
 		regen_an = not regen_an
 	elif event.physical_keycode == KEY_F:
@@ -442,14 +461,112 @@ func umgraben(wo: Vector2) -> void:
 	_anzeige()
 
 
+# --- Saeen, Giessen, Wachsen, Ernten -----------------------------------------------
+
+func _saat_vorbereiten() -> void:
+	var koerner := Image.create(12, 6, false, Image.FORMAT_RGBA8)      # frisch gesaet: ein paar Koerner
+	for p in [Vector2i(2, 3), Vector2i(6, 2), Vector2i(9, 4), Vector2i(4, 5)]:
+		koerner.set_pixelv(p, Color8(226, 200, 140))
+	_saat_texturen.append(ImageTexture.create_from_image(koerner))
+	for i in range(1, REIF + 1):
+		_saat_texturen.append(load("res://assets/feld/moehre_%d.png" % i))
+	_feld_wind = _shader("res://shaders/wind.gdshader")
+	_feld_wind.set_shader_parameter("staerke", 0.4)
+
+
+func _feld(wo: Vector2) -> Vector2i:
+	return Vector2i((wo / FELD).floor())
+
+
+func _ist_beet(zelle: Vector2i) -> bool:
+	var k := zelle - BEET_URSPRUNG
+	return k.x >= 0 and k.y >= 0 and k.x < BEET_GROESSE.x and k.y < BEET_GROESSE.y and _beet_karte.get_pixel(k.x, k.y).r > 0.0
+
+
+func _beet_zustand(zelle: Vector2i, wert: int) -> void:
+	var k := zelle - BEET_URSPRUNG
+	_beet_karte.set_pixel(k.x, k.y, Color(wert / 255.0, 0, 0))
+	_beet_textur.update(_beet_karte)
+
+
+## Saet Moehren auf ein umgegrabenes Feld: drei Pflanzen in einer Reihe.
+func saeen(wo: Vector2) -> void:
+	var zelle := _feld(wo)
+	if not _ist_beet(zelle):
+		_melden("Hier ist kein Beet - erst umgraben")
+		return
+	if _saat.has(zelle):
+		return
+	var pflanzen: Array[Sprite2D] = []
+	for i in 3:
+		var s := Sprite2D.new()
+		s.centered = false
+		s.position = Vector2(zelle * FELD) + Vector2(6 + i * 10, 20 + (i % 2) * 3)
+		s.material = _feld_wind
+		_welt.add_child(s)
+		pflanzen.append(s)
+	_saat[zelle] = {"stufe": 0, "gegossen": false, "pflanzen": pflanzen}
+	_saat_zeigen(zelle)
+
+
+func giessen(wo: Vector2) -> void:
+	var zelle := _feld(wo)
+	if not _ist_beet(zelle):
+		return
+	_beet_zustand(zelle, 2)
+	if _saat.has(zelle):
+		_saat[zelle].gegossen = true
+
+
+func _saat_zeigen(zelle: Vector2i) -> void:
+	var tex: Texture2D = _saat_texturen[_saat[zelle].stufe]
+	for s: Sprite2D in _saat[zelle].pflanzen:
+		s.texture = tex
+		s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
+
+
+## Ueber Nacht waechst, was gegossen wurde oder Regen abbekommen hat. Danach ist der Boden wieder trocken.
+func neuer_tag() -> void:
+	tag += 1
+	for zelle: Vector2i in _saat:
+		var feld: Dictionary = _saat[zelle]
+		if (feld.gegossen or _hat_geregnet) and feld.stufe < REIF:
+			feld.stufe += 1
+			_saat_zeigen(zelle)
+		feld.gegossen = false
+	for y in BEET_GROESSE.y:
+		for x in BEET_GROESSE.x:
+			if _beet_karte.get_pixel(x, y).r > 1.5 / 255.0:
+				_beet_karte.set_pixel(x, y, Color(1.0 / 255.0, 0, 0))
+	_beet_textur.update(_beet_karte)
+	_hat_geregnet = false
+	_anzeige()
+
+
+func ernten(wo: Vector2) -> void:
+	var zelle := _feld(wo)
+	if not _saat.has(zelle):
+		return
+	if _saat[zelle].stufe < REIF:
+		_melden("Die Moehren sind noch nicht reif")
+		return
+	for s: Sprite2D in _saat[zelle].pflanzen:
+		s.queue_free()
+	_saat.erase(zelle)
+	moehren += 3
+	_schnitt.position = Vector2(zelle * FELD) + Vector2(FELD, FELD) / 2.0
+	_schnitt_zeit = 0.15
+	_anzeige()
+
+
 func _melden(text: String) -> void:
 	_hinweis_label.text = text
 	_meldung_zeit = 2.0
 
 
 func _anzeige() -> void:
-	_heu_label.text = "Werkzeug: %s\nHeu %d   Soden %d   Steine %d   Wuermer %d" % [
-		"Sense" if player.werkzeug == "sense" else "Spaten", heu, soden, steine, wuermer]
+	_heu_label.text = "Tag %d   Werkzeug: %s\nHeu %d   Soden %d   Steine %d   Wuermer %d   Moehren %d" % [
+		tag, WERKZEUG_NAMEN[player.werkzeug], heu, soden, steine, wuermer, moehren]
 
 
 func _schnitt_anlegen() -> void:

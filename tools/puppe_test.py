@@ -76,7 +76,11 @@ RICHTUNGEN = [('unten', False), ('unten_links', True), ('seite', False), ('oben_
               ('hinten', False), ('oben_links', False), ('seite', True), ('unten_links', False)]
 ZELLE = (176, 144)             # Zelle im Spritesheet; viel groesser als die Figur, weil die Sense weit ausholt
 FUSSZEILE = 104                # Zeile der Fusssohle innerhalb einer Zelle
-STAND_ANIMATIONEN = ('maehen_stand', 'graben')   # Beine und Kopf bleiben ruhig
+STAND_ANIMATIONEN = ('maehen_stand', 'graben', 'saeen', 'giessen')   # Beine und Kopf bleiben ruhig
+
+GIESSKANNE = Image.open(ROOT + '/game/assets/werkzeug/giesskanne.png').convert('RGBA')
+KANNE_GRIFF = (6, 9)               # hier fasst die Hand den Henkel
+KANNE_TUELLE = (30, 5)             # hier tritt das Wasser aus
 
 
 class View:
@@ -154,6 +158,8 @@ class View:
     def by_fuer(self, i, anim):
         if anim == 'maehen_gehen': return self.K[i]
         if anim == 'graben': return self.SPATEN_IN_KNIEN[i]
+        if anim == 'saeen': return self.SAEEN_IN_KNIEN[i]
+        if anim == 'giessen': return 0
         return 1                                                             # Maehen im Stand: leicht in den Knien
 
     def abbild(self, drehung, by):
@@ -203,8 +209,23 @@ class View:
                 'sichtbar': boden > blatt_ab + 0.02, 'scholle': self.SPATEN_SCHOLLE[i],
                 'tiefe': {'L': tl, 'R': tr, 'A': ta}}
 
+    # --- Saeen und Giessen: die rechte Hand arbeitet, die linke haengt ruhig -------------------------
+    HAND_SAEEN = [(8, 6, 22), (8, 10, 24), (7, 14, 24), (6, 16, 21), (6, 16, 19), (6, 16, 21), (7, 12, 24), (8, 8, 23)]
+    HAND_GIESSEN = (8, 12, 25)
+    KANNE_NEIGUNG = [0, 12, 28, 34, 34, 34, 20, 6]          # Grad, Tuelle nach unten
+    SAEEN_IN_KNIEN = [0, 0, 1, 2, 2, 1, 0, 0]
+
+    def hand_punkte(self, i, anim):
+        ab = self.abbild(0.0, self.by_fuer(i, anim))
+        R, tr = ab(self.HAND_SAEEN[i] if anim == 'saeen' else self.HAND_GIESSEN)
+        links = self.MAEH['arme'][self.MAEH.get('links', 'arm')]['hand']      # linke Hand bleibt in Ruhe
+        vorn = self.MAEH['vor'][1] >= 0 and 'links' in self.MAEH
+        return {'R': R, 'L': links, 'tiefe': {'R': tr, 'L': 1.0 if vorn else -5.0}}
+
     def werkzeug_punkte(self, i, anim):
-        return self.spaten_punkte(i, anim) if anim == 'graben' else self.sense_punkte(i, anim)
+        if anim == 'graben': return self.spaten_punkte(i, anim)
+        if anim in ('saeen', 'giessen'): return self.hand_punkte(i, anim)
+        return self.sense_punkte(i, anim)
 
     def arm_an(self, teil, gelenk, hand, ziel):
         """Dreht ein Arm-Teilbild um sein Gelenk zur Zielstelle und schiebt es so nach, dass die Hand
@@ -229,6 +250,34 @@ class View:
             d.line([z(q) for q in pts], fill=(26, 16, 14, 255), width=4, joint='curve')
             d.line([z(q) for q in pts], fill=(150, 98, 62, 255), width=2, joint='curve')
         stahl, stahl_rand, glanz = (196, 204, 214, 255), (30, 30, 40, 255), (238, 242, 246, 255)
+        if anim == 'saeen':                                                   # Saatkoerner rieseln aus der Hand
+            d = ImageDraw.Draw(ebenen[wo(g['tiefe']['R'])])
+            if 3 <= i <= 5:
+                hx, hy = z(g['R'])
+                for k, (dx, dy) in enumerate([(-2, 5), (1, 8), (3, 4), (-1, 11), (2, 13)]):
+                    d.point((hx + dx, hy + dy + (i - 3) * 3 + k % 2), fill=(232, 208, 150, 255))
+            return ebenen
+        if anim == 'giessen':                                                 # Kanne an der rechten Hand, geneigt
+            nach_links = self.MAEH['vor'][0] < 0
+            kanne = GIESSKANNE.transpose(Image.FLIP_LEFT_RIGHT) if nach_links else GIESSKANNE
+            griff = (kanne.width - 1 - KANNE_GRIFF[0], KANNE_GRIFF[1]) if nach_links else KANNE_GRIFF
+            tuelle = (kanne.width - 1 - KANNE_TUELLE[0], KANNE_TUELLE[1]) if nach_links else KANNE_TUELLE
+            neigung = self.KANNE_NEIGUNG[i] * (1 if nach_links else -1)
+            gross = Image.new('RGBA', ZELLE); gross.alpha_composite(kanne, (60, 60))
+            hand = tuple(round(v) for v in z(g['R']))
+            ebene = ebenen[wo(g['tiefe']['R'])]
+            ebene.alpha_composite(rotate(gross, (60 + griff[0], 60 + griff[1]), neigung, hand))
+            if self.KANNE_NEIGUNG[i] >= 25:                                   # Wasserstrahl aus der Tuelle
+                tx, ty = tuelle[0] - griff[0], tuelle[1] - griff[1]
+                c, sn = math.cos(math.radians(neigung)), math.sin(math.radians(neigung))
+                sx, sy = hand[0] + tx * c + ty * sn, hand[1] - tx * sn + ty * c   # gedrehte Tuellenspitze
+                d = ImageDraw.Draw(ebene); richtung = -1 if nach_links else 1
+                boden = z(self.MAEH['fuss'])[1] + 8
+                for k in range(0, int(boden - sy), 3):
+                    for versatz in (-2, 0, 2):
+                        x = sx + richtung * (2 + k * 0.28) + versatz + ((k + i) % 2)
+                        d.point((x, sy + k + abs(versatz)), fill=(150, 205, 240, 255) if (k + versatz + i) % 2 else (215, 238, 252, 255))
+            return ebenen
         if anim == 'graben':
             d = ImageDraw.Draw(ebenen[wo(g['tiefe']['A'])])
             stiel(d, [g['E'], g['A']])
@@ -593,8 +642,8 @@ def render_kompass(path, V, combo, cell=(96, 108), scale=4, ms=100):
     return frames
 
 
-ANIMATIONEN = ['gehen', 'maehen_gehen', 'maehen_stand', 'graben']   # je 8 Spalten nach der Ruhepose
-WERKZEUGE = {'sense': ['maehen_gehen', 'maehen_stand'], 'spaten': ['graben']}
+ANIMATIONEN = ['gehen', 'maehen_gehen', 'maehen_stand', 'graben', 'saeen', 'giessen']   # je 8 Spalten nach der Ruhepose
+WERKZEUGE = {'sense': ['maehen_gehen', 'maehen_stand'], 'spaten': ['graben'], 'saatgut': ['saeen'], 'giesskanne': ['giessen']}
 
 
 def export_sheets(V, out):

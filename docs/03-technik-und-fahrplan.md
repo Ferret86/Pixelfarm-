@@ -77,6 +77,10 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 | Verwilderte Wiese im Wind | sehr dicht stehende, hohe Grasbüschel mit kleinen Lichtungen; Böen laufen als Welle über die Wiese |
 | Mähen mit der Sense | Leertaste halten: Die Figur schwingt die Sense im Stand oder langsam gehend; jeder Schwung mäht einen Bogen vor ihr zu kurzem Rasen, Halme fliegen auf, das Schnittgut wird als Heu gezählt |
 | Umgraben mit dem Spaten | Leertaste halten: Die Figur setzt den Spaten an, tritt ihn ein, hebelt und wendet die Scholle; das Feld vor ihr wird zu Erde mit groben Schollen und unregelmäßiger Kante. Geht nur auf gemähter Fläche. Dabei fallen Soden, Steine und Würmer an |
+| Säen | Die Figur streut Saat auf das Feld vor sich; drei Möhren pro Feld |
+| Gießen | Die Figur neigt die Gießkanne, Wasser läuft aus der Tülle, das Feld wird dunkler |
+| Wachsen | Über Nacht wächst, was gegossen wurde oder Regen abbekommen hat – vier Stufen bis zur Reife |
+| Ernten | Taste E vor einem reifen Feld; das Beet bleibt bestehen |
 | Gras reagiert auf die Figur | Halme in der Nähe werden zur Seite gedrückt und niedergetreten und rascheln, solange die Figur läuft (im Shader, ein gemeinsames Material für alle Pflanzen) |
 | Wolkenschatten | ziehen langsam über die Wiese |
 | Blütenblätter | treiben mit dem Wind durchs Bild |
@@ -92,6 +96,8 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 ![Mähen mit der Sense](vorschau/godot-gras.gif)
 
 ![Beet umgraben](vorschau/godot-beet.gif)
+
+![Möhren säen, gießen, wachsen, ernten](vorschau/godot-moehren.gif)
 
 Pflanzen und Gegenstände liegen in `game/assets/welt/` und stammen aus demselben SpriteCook-Modell wie die Spielfigur (`pixel-engine-image-v1`). Es zeichnet exakt in Zielgröße bis 128 Pixel und kostet 6 Credits pro Bild; der Pixel-Stil passt zur Figur. Dieses Modell ist der Standard für Umgebungsgrafiken.
 
