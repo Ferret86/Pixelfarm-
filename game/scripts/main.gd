@@ -117,6 +117,12 @@ func _wetter(delta: float) -> void:
 		pf.visible = fuelle > 0.03                                 # trockene Pfuetze samt Spiegelbild ausblenden
 		pf.material.set_shader_parameter("fuelle", fuelle)
 		pf.material.set_shader_parameter("regen", regen)
+	# In Pfuetzen spiegelt sich die Figur erst, wenn genug Wasser steht, und schwaecher als im Teich
+	var pf_staerke := 0.8 * smoothstep(0.45, 0.9, smoothstep(0.15, 0.9, naesse))
+	for sp in _spiegel:
+		if sp.flaeche != _wasser:
+			for s: Sprite2D in sp.sprites:
+				s.material.set_shader_parameter("staerke", pf_staerke)
 
 
 func _pfuetzen_anlegen() -> void:
