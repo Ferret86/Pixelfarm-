@@ -139,6 +139,35 @@ Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Latzhose und Bob), j
 - Vorne und hinten gibt es bisher vier Schrittphasen; Zwischenbilder würden die Bewegung weicher machen.
 - Umsetzung in Godot.
 
+### Plan für 8 Richtungen (Stand der Überlegung, noch nicht umgesetzt)
+
+**Befund**
+
+- Die gewählte Figur steht nicht frontal, sondern schräg nach vorne rechts. Die bisherige „Vorderansicht“ ist in Wahrheit die Diagonale unten-rechts.
+- Für die Geh-Animation wurden Beine gespiegelt. Bei einer schräg stehenden Figur zeigen die Stiefel dadurch abwechselnd nach links und rechts – daher das Schlackern der Füße.
+- Gezeichnete Schrittstellungen kosten Credits pro Outfit, pro Ansicht und pro Animation. Das wächst zu schnell. Gelenke (wie in der Seitenansicht) kosten pro Animation nichts.
+
+**Grundsatz ab jetzt:** Bewegung kommt in allen Ansichten aus Gelenken im Skript. SpriteCook liefert pro Ansicht nur noch die Standbilder für die Teile. Erst im Skript ausprobieren, dann erst Credits ausgeben; pro neuer Ansicht zuerst ein einzelnes Testbild.
+
+**Die fünf gezeichneten Ansichten** (die drei linken Richtungen entstehen durch Spiegeln)
+
+| Richtung | Stand | Noch nötig |
+|---|---|---|
+| Unten (streng frontal) | fehlt | Grundfassung, Zopf, Hut |
+| Unten-rechts | vorhanden (bisher „vorne“) | nichts |
+| Rechts | vorhanden, Bewegung gut | nichts |
+| Oben-rechts | fehlt | Grundfassung, Zopf, Hut |
+| Oben | vorhanden | nichts, sofern sie gerade genug steht |
+
+**Schritte und Kosten**
+
+1. Ohne Credits: bisherige „Vorderansicht“ als Diagonale einordnen und ihre Geh-Animation auf Gelenke umbauen (Knie, Hüfte, Arme), ohne Spiegelung. Fehler an den Stiefelspitzen beheben.
+2. Rund 36–48 Credits: streng frontale Ansicht.
+3. Rund 36–48 Credits: Ansicht oben-rechts.
+4. Ohne Credits: Geh-Animation für alle acht Richtungen aus Gelenken.
+
+Zusammen rund 70–100 Credits für das Hauptaussehen (Karohemd, Zopf, Hut). Die Latzhose für die zwei neuen Ansichten käme mit rund 24 Credits dazu.
+
 ## 7. Weitere Gameplay-Vorschläge
 
 ### Die Welt anfassen können
