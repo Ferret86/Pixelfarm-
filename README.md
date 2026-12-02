@@ -28,4 +28,4 @@ Du übernimmst einen verlassenen Hof in einem Tal, das langsam einschläft – u
 
 ## Spiel starten
 
-Das Godot-Projekt liegt in `game/`. Godot 4.3 oder neuer installieren, `game/project.godot` importieren und F5 drücken. Bisher gibt es eine Testszene mit Effekt-Demo: Die Spielfigur läuft in 8 Richtungen über eine Wiese mit Teich, Wasserspiegelung, Wind, Wolkenschatten und Tag-Nacht-Verlauf (Pfeiltasten oder WASD, F wechselt die Frisur, H den Hut, T lässt die Zeit schneller laufen).
+Das Godot-Projekt liegt in `game/`. Godot 4.3 oder neuer installieren, `game/project.godot` importieren und F5 drücken. Bisher gibt es eine Testszene mit Effekt-Demo: Die Spielfigur läuft in 8 Richtungen über eine Wiese mit Teich, Wasserspiegelung, Wind, Wolkenschatten und Tag-Nacht-Verlauf (Pfeiltasten oder WASD, F wechselt die Frisur, H den Hut, T lässt die Zeit schneller laufen, R schaltet den Regen ein und aus).

@@ -1,7 +1,7 @@
 extends Node2D
 ## Effekt-Demo: Wiese mit Wolkenschatten, Teich mit Spiegelung, Gras im Wind, Bluetenblaetter,
-## Tag-Nacht-Verlauf mit Laterne und Gluehwuermchen. Alle Platzhalter-Grafiken entstehen im Code.
-## Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller.
+## Tag-Nacht-Verlauf mit Laterne und Gluehwuermchen, Regen mit Pfuetzen. Alle Platzhalter-Grafiken
+## entstehen im Code. Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller, R = Regen.
 
 const Player := preload("res://scripts/player.gd")
 const TAGESLAENGE := 90.0                      # Sekunden fuer einen vollen Tag in der Demo
@@ -12,10 +12,18 @@ var player: CharacterBody2D
 var tageszeit := 0.30                          # 0 = Mitternacht, 0.5 = Mittag
 var zeitraffer := 1.0
 
+var regen_an := false                          # Wetter: per Taste R umschalten
+var regen := 0.0                               # aktuelle Staerke 0..1 (blendet weich ein und aus)
+var naesse := 0.0                              # 0..1, steigt bei Regen, trocknet danach langsam
+var naesse_tempo := 1.0
+
 var _welt: Node2D
+var _boden_rect: ColorRect
 var _wasser: ColorRect
-var _spiegel: Node2D
-var _spiegel_sprites: Array[Sprite2D] = []
+var _spiegel: Array[Dictionary] = []           # je Spiegelflaeche: {flaeche, knoten, sprites}
+var _pfuetzen: Array[ColorRect] = []
+var _regen_tropfen: CPUParticles2D
+var _regen_spritzer: CPUParticles2D
 var _modulate: CanvasModulate
 var _licht: PointLight2D
 var _gluehen: CPUParticles2D
@@ -38,8 +46,12 @@ func _ready() -> void:
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 6.0
 	player.add_child(cam)
-	_spiegelbild()
+	_pfuetzen_anlegen()
+	_spiegelbild(_wasser)
+	for pf in _pfuetzen:
+		_spiegelbild(pf)
 	_bluetenblaetter(cam)
+	_regen_anlegen(cam)
 	_modulate = CanvasModulate.new()
 	add_child(_modulate)
 	_gluehwuermchen()
@@ -49,15 +61,17 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	tageszeit = fmod(tageszeit + delta * zeitraffer / TAGESLAENGE, 1.0)
 	var nacht := _nacht()
-	_modulate.color = _himmelsfarbe()
-	_licht.energy = 1.3 * nacht
-	_gluehen.emitting = nacht > 0.6
-	# Spiegelbild folgt der Figur und zeigt dasselbe Bild
-	_spiegel.position = _wasser.get_global_transform().affine_inverse() * player.global_position
+	_wetter(delta)
+	_modulate.color = _himmelsfarbe() * Color(1.0 - 0.24 * regen, 1.0 - 0.20 * regen, 1.0 - 0.12 * regen)
+	_licht.energy = 1.3 * maxf(nacht, 0.5 * regen)
+	_gluehen.emitting = nacht > 0.6 and regen < 0.2
+	# Spiegelbilder folgen der Figur und zeigen dasselbe Bild
 	var quellen: Array = player.ebenen()
-	for i in quellen.size():
-		_spiegel_sprites[i].texture = quellen[i].texture
-		_spiegel_sprites[i].frame_coords = quellen[i].frame_coords
+	for sp in _spiegel:
+		sp.knoten.position = sp.flaeche.get_global_transform().affine_inverse() * player.global_position
+		for i in quellen.size():
+			sp.sprites[i].texture = quellen[i].texture
+			sp.sprites[i].frame_coords = quellen[i].frame_coords
 	# Halme biegen sich weg, wenn die Figur hindurchlaeuft
 	for h in _halme:
 		var d: Vector2 = h.global_position - player.global_position
@@ -74,12 +88,90 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		zeitraffer = 12.0 if event.pressed else 1.0
 	if not event.pressed:
 		return
-	if event.physical_keycode == KEY_F:
+	if event.physical_keycode == KEY_R:
+		regen_an = not regen_an
+	elif event.physical_keycode == KEY_F:
 		player.frisur = "bob" if player.frisur == "zopf" else "zopf"
 		player.apply_look()
 	elif event.physical_keycode == KEY_H:
 		player.hut = not player.hut
 		player.apply_look()
+
+
+# --- Wetter -------------------------------------------------------------------
+
+func _wetter(delta: float) -> void:
+	regen = move_toward(regen, 1.0 if regen_an else 0.0, delta / 2.5)
+	if regen > 0.1:
+		naesse = minf(1.0, naesse + regen * delta * naesse_tempo / 12.0)
+	else:
+		naesse = maxf(0.0, naesse - delta * naesse_tempo / 40.0)
+	_regen_tropfen.emitting = regen > 0.05
+	_regen_tropfen.modulate.a = regen
+	_regen_spritzer.emitting = regen > 0.3
+	_boden_rect.material.set_shader_parameter("naesse", naesse)
+	_boden_rect.material.set_shader_parameter("wolken_staerke", 0.16 + 0.14 * regen)
+	_wasser.material.set_shader_parameter("regen", regen)
+	for pf in _pfuetzen:
+		pf.material.set_shader_parameter("fuelle", smoothstep(0.15, 0.9, naesse))
+		pf.material.set_shader_parameter("regen", regen)
+
+
+func _pfuetzen_anlegen() -> void:
+	var daten := [[Vector2(-125, 78), Vector2(72, 34)], [Vector2(-30, 96), Vector2(46, 22)],
+		[Vector2(-210, 20), Vector2(54, 26)], [Vector2(120, -70), Vector2(64, 30)], [Vector2(300, 60), Vector2(58, 28)]]
+	for i in daten.size():
+		var pf := ColorRect.new()
+		pf.position = daten[i][0]
+		pf.size = daten[i][1]
+		pf.material = _shader("res://shaders/pfuetze.gdshader")
+		pf.material.set_shader_parameter("groesse", pf.size)
+		pf.material.set_shader_parameter("keim", float(i) * 1.7)
+		pf.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+		add_child(pf)
+		move_child(pf, _wasser.get_index())                        # unter Pflanzen und Figur
+		_pfuetzen.append(pf)
+
+
+func _regen_anlegen(cam: Camera2D) -> void:
+	# Regenfaeden: kurze schraege Striche, die schnell durchs Bild fallen
+	var strich := Image.create(3, 9, false, Image.FORMAT_RGBA8)
+	for y in 9:
+		strich.set_pixel(2 - y / 4, y, Color(0.85, 0.92, 1.0, 0.75))
+	_regen_tropfen = CPUParticles2D.new()
+	_regen_tropfen.texture = ImageTexture.create_from_image(strich)
+	_regen_tropfen.amount = 260
+	_regen_tropfen.lifetime = 0.85
+	_regen_tropfen.preprocess = 0.85
+	_regen_tropfen.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_regen_tropfen.emission_rect_extents = Vector2(440, 12)
+	_regen_tropfen.position = Vector2(70, -215)
+	_regen_tropfen.direction = Vector2(-0.24, 1.0)
+	_regen_tropfen.spread = 2.0
+	_regen_tropfen.gravity = Vector2.ZERO
+	_regen_tropfen.initial_velocity_min = 440.0
+	_regen_tropfen.initial_velocity_max = 520.0
+	_regen_tropfen.z_index = 60
+	_regen_tropfen.emitting = false
+	cam.add_child(_regen_tropfen)
+	# Spritzer: kleine helle Boegen, wo Tropfen auftreffen
+	var bogen := Image.create(5, 3, false, Image.FORMAT_RGBA8)
+	for p in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 1), Vector2i(2, 2)]:
+		bogen.set_pixelv(p, Color(0.9, 0.96, 1.0, 0.8))
+	_regen_spritzer = CPUParticles2D.new()
+	_regen_spritzer.texture = ImageTexture.create_from_image(bogen)
+	_regen_spritzer.amount = 70
+	_regen_spritzer.lifetime = 0.28
+	_regen_spritzer.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_regen_spritzer.emission_rect_extents = Vector2(340, 190)
+	_regen_spritzer.gravity = Vector2.ZERO
+	_regen_spritzer.initial_velocity_max = 0.0
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(1, 1, 1, 0.9), Color(1, 1, 1, 0)])
+	_regen_spritzer.color_ramp = g
+	_regen_spritzer.z_index = 55
+	_regen_spritzer.emitting = false
+	cam.add_child(_regen_spritzer)
 
 
 # --- Tageszeit ----------------------------------------------------------------
@@ -107,11 +199,11 @@ func _shader(pfad: String) -> ShaderMaterial:
 
 
 func _boden() -> void:
-	var r := ColorRect.new()
-	r.size = Vector2(4000, 4000)
-	r.position = -r.size / 2.0
-	r.material = _shader("res://shaders/boden.gdshader")
-	add_child(r)
+	_boden_rect = ColorRect.new()
+	_boden_rect.size = Vector2(4000, 4000)
+	_boden_rect.position = -_boden_rect.size / 2.0
+	_boden_rect.material = _shader("res://shaders/boden.gdshader")
+	add_child(_boden_rect)
 
 
 func _teich() -> void:
@@ -120,7 +212,7 @@ func _teich() -> void:
 	ufer.position = TEICH_POS - Vector2(6, 4)
 	ufer.material = _shader("res://shaders/wasser.gdshader")
 	ufer.material.set_shader_parameter("groesse", ufer.size)
-	ufer.material.set_shader_parameter("nur_ufer", true)
+	ufer.material.set_shader_parameter("modus", 1)
 	add_child(ufer)
 	_wasser = ColorRect.new()
 	_wasser.size = TEICH_GROESSE
@@ -129,6 +221,13 @@ func _teich() -> void:
 	_wasser.material.set_shader_parameter("groesse", TEICH_GROESSE)
 	_wasser.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW      # Spiegelbilder nur im Wasser sichtbar
 	add_child(_wasser)
+	var schaum := ColorRect.new()                                  # liegt ueber Wasser und Spiegelbild
+	schaum.size = TEICH_GROESSE
+	schaum.position = TEICH_POS
+	schaum.material = _shader("res://shaders/wasser.gdshader")
+	schaum.material.set_shader_parameter("groesse", TEICH_GROESSE)
+	schaum.material.set_shader_parameter("modus", 2)
+	add_child(schaum)
 	# Die Figur soll nicht ins Wasser laufen
 	var body := StaticBody2D.new()
 	var poly := CollisionPolygon2D.new()
@@ -141,10 +240,12 @@ func _teich() -> void:
 	add_child(body)
 
 
-func _spiegelbild() -> void:
-	_spiegel = Node2D.new()
-	_spiegel.scale = Vector2(1, -1)                                # an den Fuessen nach unten geklappt
-	_wasser.add_child(_spiegel)
+func _spiegelbild(flaeche: ColorRect) -> void:
+	# Gespiegelte Kopie der Figur als Kind der Flaeche: durch clip_children nur dort sichtbar.
+	var knoten := Node2D.new()
+	knoten.scale = Vector2(1, -1)                                  # an den Fuessen nach unten geklappt
+	flaeche.add_child(knoten)
+	var sprites: Array[Sprite2D] = []
 	for quelle: Sprite2D in player.ebenen():
 		var s := Sprite2D.new()
 		s.centered = false
@@ -152,8 +253,9 @@ func _spiegelbild() -> void:
 		s.vframes = quelle.vframes
 		s.position = quelle.position + Vector2(0, 4)
 		s.material = _shader("res://shaders/spiegelung.gdshader")
-		_spiegel.add_child(s)
-		_spiegel_sprites.append(s)
+		knoten.add_child(s)
+		sprites.append(s)
+	_spiegel.append({"flaeche": flaeche, "knoten": knoten, "sprites": sprites})
 
 
 func _pflanzen() -> void:
@@ -290,5 +392,5 @@ func _hinweis() -> void:
 	l.position = Vector2(6, 4)
 	l.add_theme_font_size_override("font_size", 16)
 	l.scale = Vector2(0.5, 0.5)
-	l.text = "Pfeiltasten/WASD: gehen   F: Frisur   H: Hut   T: Zeit schneller"
+	l.text = "Pfeiltasten/WASD: gehen   F: Frisur   H: Hut   T: Zeit schneller   R: Regen"
 	ui.add_child(l)

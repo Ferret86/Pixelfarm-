@@ -69,7 +69,10 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 
 | Effekt | Umsetzung |
 |---|---|
-| Wasserspiegelung der Figur | gespiegelte Kopie der Figur, nur im Wasser sichtbar, wellig verzerrt und bläulich |
+| Wasserspiegelung der Figur | gespiegelte Kopie der Figur, nur auf der offenen Wasserfläche sichtbar (nicht auf Uferschaum und Rand), wellig verzerrt, bläulich und nach unten ausblendend |
+| Regen | schräge Regenfäden, Spritzer am Boden, Tropfenringe auf dem Teich, dunklere Stimmung, Laterne geht an |
+| Pfützen | wachsen bei Regen von der Mitte aus, zeigen Tropfenringe und spiegeln die Figur; trocknen danach langsam |
+| Nasser Boden | Wiese wird bei Regen dunkler und satter |
 | Wasser | Tiefenverlauf, wandernde Wellen, Glitzern, atmender Uferschaum |
 | Gras und Blumen im Wind | Böen laufen als Welle über die Wiese; Halme biegen sich weg, wenn die Figur hindurchläuft |
 | Wolkenschatten | ziehen langsam über die Wiese |
@@ -81,7 +84,7 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 
 Gras, Blumen, Laterne, Wiese und Teich sind dabei Platzhalter, die im Code erzeugt werden. Die Effekte bleiben, die Platzhalter werden später durch gemalte SpriteCook-Grafiken ersetzt.
 
-**Noch nicht umgesetzt:** Wetter (Regen, Pfützen, Schnee, Nebel), Lichtstrahlen, Spiegelung von Gegenständen, Fußspuren und Staub, Normal Maps.
+**Noch nicht umgesetzt:** Schnee, Nebel, Gewitter, Lichtstrahlen, Spiegelung von Gegenständen, Fußspuren und Staub, Normal Maps.
 
 ---
 
