@@ -116,8 +116,11 @@ class View:
     def put(self, c, im, dx=0, dy=0):
         l = self.new(); l.paste(im, (dx, dy)); c.alpha_composite(l)
 
+    def kopf_ebene(self, i, haar, hut):
+        c = self.new(); self.top(c, i, haar, hut, self.K); return c
+
     def top(self, c, i, haar, hut, K):
-        ky, hy = K[(i - 1) % N], K[(i - 2) % N]          # Kopf und Hut schwingen leicht nach
+        ky, hy = (0, 0) if i is None else (K[(i - 1) % N], K[(i - 2) % N])   # Kopf und Hut schwingen leicht nach
         kopf = self.koepfe[haar]
         if hut:
             self.put(c, self.hut_unten[haar], 0, hy)
@@ -154,22 +157,24 @@ class Schreiten(View):
             parts['unter_' + side] = self.cut(src, lambda x, y, p: leg(x, y) and y >= self.KNIE_Y)
         return parts
 
-    def frame(self, i, outfit, haar, hut):
-        ps = self.koerper[outfit]; c = self.new(); by = self.K[i]; ph = 2 * math.pi * i / N
+    def frame(self, i, outfit, haar=None, hut=False, kopf=True):
+        """i = Bild im Geh-Zyklus oder None fuer die Ruhepose; kopf=False liefert nur den Koerper."""
+        amp = 0 if i is None else 1
+        ps = self.koerper[outfit]; c = self.new(); by = amp and self.K[i]; ph = 2 * math.pi * (i or 0) / N
         phase = {'l': ph, 'r': ph + math.pi}
         for side in self.BEINFOLGE:
-            co = math.cos(phase[side])
+            co = amp * math.cos(phase[side])
             tief, seit = round(self.TIEFE * co), round(self.SEIT * co)
-            heben = round(self.HEBEN * max(0.0, -math.sin(phase[side])))     # Fuss hebt sich beim Vorschwingen
+            heben = round(amp * self.HEBEN * max(0.0, -math.sin(phase[side])))     # Fuss hebt sich beim Vorschwingen
             unter = (ps['unter_' + side], seit, tief - heben)
             ober = (ps['ober_' + side], round(seit / 2), max(-1, min(1, tief)))
             # von hinten gesehen klappt der Unterschenkel vor den Oberschenkel, von vorn dahinter
             for part in ((ober, unter) if self.TIEFE < 0 else (unter, ober)): self.put(c, *part)
         for side in ('l', 'r'):                                              # Arme gegengleich zu den Beinen
-            co = math.cos(phase[side] + math.pi)
+            co = amp * math.cos(phase[side] + math.pi)
             self.put(c, ps['arm_' + side], round(self.SEIT * co / 2), by + round(self.ARMWEG * (1 if self.TIEFE > 0 else -1) * co))
         self.put(c, ps['torso'], 0, by)
-        self.top(c, i, haar, hut, self.K)
+        if kopf: self.top(c, i, haar, hut, self.K)
         return c
 
 
@@ -313,9 +318,9 @@ class Seite(View):
         unter = self.cut(bare, lambda x, y, p: y >= 79)
         return {'torso': torso, 'arm': arm, 'oberschenkel': ober, 'unterschenkel': unter}
 
-    def leg(self, ps, phase, by, far):
-        th = self.SCHRITT * math.cos(phase)
-        bend = self.KNIEBEUGE * max(0.0, -math.sin(phase))       # Knie beugt sich beim Vorschwingen
+    def leg(self, ps, phase, by, far, amp=1):
+        th = amp * self.SCHRITT * math.cos(phase)
+        bend = amp * self.KNIEBEUGE * max(0.0, -math.sin(phase))       # Knie beugt sich beim Vorschwingen
         hip = (self.HUEFTE[0], self.HUEFTE[1] + by)
         kx, ky = rot_point(self.KNIE, self.HUEFTE, th)
         knee = (round(kx), round(ky) + by)
@@ -324,14 +329,15 @@ class Seite(View):
         l = self.new(); l.alpha_composite(u); l.alpha_composite(o)
         return shade(l) if far else l
 
-    def frame(self, i, outfit, haar, hut):
-        ps = self.koerper[outfit]; c = self.new(); by = self.K[i]; ph = 2 * math.pi * i / N
-        sh = (self.SCHULTER[0], self.SCHULTER[1] + by); a = self.ARMSCHWUNG * math.cos(ph)
+    def frame(self, i, outfit, haar=None, hut=False, kopf=True):
+        amp = 0 if i is None else 1
+        ps = self.koerper[outfit]; c = self.new(); by = amp and self.K[i]; ph = 2 * math.pi * (i or 0) / N
+        sh = (self.SCHULTER[0], self.SCHULTER[1] + by); a = amp * self.ARMSCHWUNG * math.cos(ph)
         c.alpha_composite(shade(rotate(ps['arm'], self.SCHULTER, a, sh)))            # hinterer Arm
-        c.alpha_composite(self.leg(ps, ph + math.pi, by, True))                       # hinteres Bein
-        c.alpha_composite(self.leg(ps, ph, by, False))
+        c.alpha_composite(self.leg(ps, ph + math.pi, by, True, amp))                  # hinteres Bein
+        c.alpha_composite(self.leg(ps, ph, by, False, amp))
         self.put(c, ps['torso'], 0, by)
-        self.top(c, i, haar, hut, self.K)
+        if kopf: self.top(c, i, haar, hut, self.K)
         c.alpha_composite(rotate(ps['arm'], self.SCHULTER, -a, sh))                   # vorderer Arm
         return c
 
@@ -385,7 +391,35 @@ def render_kompass(path, V, combo, cell=(96, 108), scale=4, ms=100):
     return frames
 
 
+RICHTUNGEN = [('unten', False), ('unten_links', True), ('seite', False), ('oben_links', True),
+              ('hinten', False), ('oben_links', False), ('seite', True), ('unten_links', False)]
+ZELLE = (96, 108)
+
+
+def export_sheets(V, out):
+    """Spritesheets fuer Godot: je Ebene ein Blatt, Zeilen = 8 Richtungen (unten, dann gegen den
+    Uhrzeigersinn ueber rechts), Spalten = Ruhepose + 8 Geh-Bilder. Koerper und Kopf sind getrennte
+    Ebenen, damit Outfit, Frisur und Hut im Spiel einzeln getauscht werden koennen."""
+    os.makedirs(out, exist_ok=True)
+    def sheet(fn):
+        im = Image.new('RGBA', (ZELLE[0] * (N + 1), ZELLE[1] * len(RICHTUNGEN)))
+        for r, (name, flip) in enumerate(RICHTUNGEN):
+            v = V[name]
+            for col, i in enumerate([None] + list(range(N))):
+                f = fn(v, i)
+                if flip: f = f.transpose(Image.FLIP_LEFT_RIGHT)
+                im.alpha_composite(f, (col * ZELLE[0] + (ZELLE[0] - v.W) // 2, r * ZELLE[1] + ZELLE[1] - 8 - v.FEET))
+        return im
+    outfits = [o for o in OUTFITS if all(o in v.koerper for v in V.values())]
+    for o in outfits: sheet(lambda v, i: v.frame(i, o, kopf=False)).save(f'{out}koerper_{o}.png')
+    for f in FRISUREN:
+        sheet(lambda v, i: v.kopf_ebene(i, f, False)).save(f'{out}kopf_{f}.png')
+        sheet(lambda v, i: v.kopf_ebene(i, f, True)).save(f'{out}kopf_{f}_strohhut.png')
+    return outfits
+
+
 if __name__ == '__main__':
     views = {v.name: v.build() for v in (Unten(), UntenLinks(), Seite(), Hinten(), ObenLinks())}
     render_kompass(ROOT + '/docs/vorschau/gehen-8-richtungen.gif', views, ('karohemd', 'zopf', True))
     render(ROOT + '/docs/vorschau/gliederpuppe-gehen.gif', views, [('karohemd', 'zopf', True), ('karohemd', 'bob', False)])
+    print('Godot-Sheets:', export_sheets(views, ROOT + '/game/assets/character/puppe/sheets/'))

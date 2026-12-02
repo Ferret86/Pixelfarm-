@@ -139,7 +139,20 @@ Vergleich mit getauschter Frisur ohne Hut: [gliederpuppe-gehen.gif](vorschau/gli
 
 - Die Latzhose gibt es noch nicht für die Ansichten unten und oben-links (rund 24 Credits).
 - Weitere Animationen (stehen, rennen, Werkzeuge).
-- Umsetzung in Godot.
+- Feld, Hof und Spielwelt in Godot.
+
+### Die Figur in Godot
+
+![Bildschirmfoto aus Godot](vorschau/godot-test.png)
+
+Das Godot-Projekt liegt in `game/`. Die Testszene zeigt eine Wiese, auf der die Figur in 8 Richtungen läuft; die Kamera folgt ihr.
+
+- **Steuerung:** Pfeiltasten oder WASD gehen, F wechselt die Frisur, H setzt den Hut auf und ab.
+- **Aufbau:** Die Figur besteht aus zwei übereinanderliegenden Ebenen – Körper (Outfit) und Kopf (Frisur, wahlweise mit Hut). Jede Ebene ist ein Spritesheet mit gleichem Raster: 8 Zeilen für die Richtungen, Spalte 0 für die Ruhepose, Spalten 1–8 für den Geh-Zyklus. Outfit, Frisur und Hut werden durch Austausch der Textur gewechselt.
+- **Spritesheets:** `game/assets/character/puppe/sheets/`, erzeugt von `tools/puppe_test.py`. Wer Teile oder Bewegung ändert, führt das Skript neu aus.
+- **Geprüft:** Das Projekt wurde mit Godot 4.3 gestartet und in allen 8 Richtungen automatisch durchgelaufen (`tools/godot_bildschirmfoto_test.gd`). Tastatureingaben selbst konnten dabei nicht getestet werden.
+
+**Am PC starten:** Godot 4.3 oder neuer installieren, das Repository herunterladen, in Godot „Importieren“ wählen und `game/project.godot` öffnen, dann F5 drücken.
 
 ### Plan für 8 Richtungen (Stand der Überlegung, noch nicht umgesetzt)
 

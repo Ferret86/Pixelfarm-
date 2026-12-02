@@ -25,3 +25,7 @@ Du übernimmst einen verlassenen Hof in einem Tal, das langsam einschläft – u
 - **Multiplayer:** 1–4 Spieler Koop, Einladung über Steam-Freundesliste, Host speichert die Welt
 - **Spielfigur:** Anime-Stil, 80 Pixel hoch, frei anpassbar (Frisur, Kleidung, Hut, Farben) als 2D-Gliederpuppe
 - **Nicht nötig:** Unity, Unreal, Blender, Mixamo
+
+## Spiel starten
+
+Das Godot-Projekt liegt in `game/`. Godot 4.3 oder neuer installieren, `game/project.godot` importieren und F5 drücken. Bisher gibt es eine Testszene: Die Spielfigur läuft in 8 Richtungen über eine Wiese (Pfeiltasten oder WASD, F wechselt die Frisur, H den Hut).
