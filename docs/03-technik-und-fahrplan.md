@@ -75,7 +75,7 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 | Nasser Boden | Wiese wird bei Regen dunkler und satter |
 | Wasser | Tiefenverlauf, wandernde Wellen, Glitzern, atmender Uferschaum |
 | Verwilderte Wiese im Wind | sehr dicht stehende, hohe Grasbüschel mit kleinen Lichtungen; Böen laufen als Welle über die Wiese |
-| Mähen | Leertaste halten: Gras rund um die Figur wird zu kurzem Rasen, Halme fliegen auf |
+| Mähen mit der Sense | Leertaste halten: Die Figur schwingt die Sense im Stand oder langsam gehend; jeder Schwung mäht einen Bogen vor ihr zu kurzem Rasen, Halme fliegen auf, das Schnittgut wird als Heu gezählt |
 | Gras reagiert auf die Figur | Halme in der Nähe werden zur Seite gedrückt und niedergetreten und rascheln, solange die Figur läuft (im Shader, ein gemeinsames Material für alle Pflanzen) |
 | Wolkenschatten | ziehen langsam über die Wiese |
 | Blütenblätter | treiben mit dem Wind durchs Bild |

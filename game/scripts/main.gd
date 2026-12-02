@@ -2,7 +2,7 @@ extends Node2D
 ## Effekt-Demo: Wiese mit Wolkenschatten, Teich mit Spiegelung, Gras im Wind, Bluetenblaetter,
 ## Tag-Nacht-Verlauf mit Laterne und Gluehwuermchen, Regen mit Pfuetzen. Pflanzen und Gegenstaende
 ## sind gemalte Grafiken aus assets/welt/, Wiese und Wasser entstehen im Shader.
-## Leertaste halten = Gras maehen. Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller, R = Regen.
+## Leertaste halten = mit der Sense maehen (im Stand oder langsam gehend). Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller, R = Regen.
 
 const Player := preload("res://scripts/player.gd")
 const TAGESLAENGE := 90.0                      # Sekunden fuer einen vollen Tag in der Demo
@@ -10,7 +10,8 @@ const TEICH_POS := Vector2(40, 30)
 const TEICH_GROESSE := Vector2(240, 130)
 const WELT := "res://assets/welt/"
 const MAEH_ZELLE := 32.0
-const MAEH_RADIUS := 38.0
+const MAEH_RADIUS := 34.0
+const BUESCHEL_PRO_HEU := 12                  # so viele gemaehte Bueschel ergeben ein Heu
 const PFUETZEN := [[Vector2(-125, 78), Vector2(72, 34)], [Vector2(-30, 96), Vector2(46, 22)],
 	[Vector2(-210, 20), Vector2(54, 26)], [Vector2(120, -70), Vector2(64, 30)], [Vector2(300, 60), Vector2(58, 28)]]
 
@@ -40,6 +41,9 @@ var _gras_kurz: Texture2D
 var _schnitt: CPUParticles2D
 var _schnitt_zeit := 0.0
 var maeht := false                             # fuer automatische Tests; im Spiel: Leertaste halten
+var heu := 0
+var _heu_reste := 0
+var _heu_label: Label
 var _seerosen_liste: Array[Sprite2D] = []
 var _schaum: ColorRect
 
@@ -82,6 +86,7 @@ func _ready() -> void:
 	add_child(_modulate)
 	_gluehwuermchen()
 	_hinweis()
+	player.schnitt.connect(maehen)
 
 
 func _process(delta: float) -> void:
@@ -100,8 +105,7 @@ func _process(delta: float) -> void:
 			sp.sprites[i].frame_coords = quellen[i].frame_coords
 	for i in _seerosen_liste.size():                               # Seerosen wippen sanft auf dem Wasser
 		_seerosen_liste[i].offset.y = roundf(sin(Time.get_ticks_msec() / 700.0 + i * 2.0))
-	if maeht or Input.is_physical_key_pressed(KEY_SPACE):
-		maehen(player.global_position)
+	player.auto_maehen = maeht
 	_schnitt_zeit -= delta
 	_schnitt.emitting = _schnitt_zeit > 0.0
 	# Gras reagiert im Shader auf die Figur: Position und Bewegung einmal pro Bild uebergeben
@@ -347,6 +351,7 @@ func _pflanze(tex: Texture2D, p: Vector2, rng: RandomNumberGenerator) -> Sprite2
 
 
 ## Maeht das Gras rund um eine Stelle: hohe Bueschel werden zu kurzem Rasen, Halme fliegen auf.
+## Das Schnittgut wird als Heu gezaehlt.
 func maehen(pos: Vector2) -> void:
 	var gemaeht := 0
 	var z := Vector2i((pos / MAEH_ZELLE).floor())
@@ -360,6 +365,10 @@ func maehen(pos: Vector2) -> void:
 	if gemaeht > 0:
 		_schnitt.position = pos + Vector2(0, -6)
 		_schnitt_zeit = 0.18
+		_heu_reste += gemaeht
+		heu += _heu_reste / BUESCHEL_PRO_HEU
+		_heu_reste %= BUESCHEL_PRO_HEU
+		_heu_label.text = "Heu: %d" % heu
 
 
 func _schnitt_anlegen() -> void:
@@ -500,3 +509,9 @@ func _hinweis() -> void:
 	l.scale = Vector2(0.5, 0.5)
 	l.text = "Pfeiltasten/WASD: gehen   F: Frisur   H: Hut   T: Zeit schneller   R: Regen   Leertaste: maehen"
 	ui.add_child(l)
+	_heu_label = Label.new()
+	_heu_label.position = Vector2(590, 4)
+	_heu_label.add_theme_font_size_override("font_size", 16)
+	_heu_label.scale = Vector2(0.5, 0.5)
+	_heu_label.text = "Heu: 0"
+	ui.add_child(_heu_label)

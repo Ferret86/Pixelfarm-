@@ -358,5 +358,17 @@
     "sha12": "133b5cf6b7af",
     "label": "Welt: gras_kurz",
     "file": "game/assets/welt/gras_kurz.png"
+  },
+  {
+    "asset_id": "1cabf0bf-ad98-45b9-bf07-017d626fcc46",
+    "sha12": "f9995a96f040",
+    "label": "Werkzeug: Sense",
+    "file": "game/assets/werkzeug/sense.png"
+  },
+  {
+    "asset_id": "d888fec6-479b-4135-be67-9ed96ef5fd44",
+    "sha12": "ede0aa317aa6",
+    "label": "Werkzeug: Sense, 32 Drehwinkel",
+    "file": "game/assets/werkzeug/sense_drehung.png"
   }
 ]
