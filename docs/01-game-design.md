@@ -47,10 +47,35 @@ Aufstehen → Tiere versorgen, gießen, ernten → frei wählen: angeln, erkunde
 
 ### Ackerbau
 
-- Boden hacken, säen, gießen, ernten. Qualität (1–5 Sterne) hängt von Pflege, Bodenqualität und Sorte ab.
+- Beet anlegen (siehe unten), säen, gießen, ernten. Qualität (1–5 Sterne) hängt von Pflege, Bodenqualität und Sorte ab.
 - **Boden lebt:** Fruchtwechsel und Kompost verbessern den Boden, Monokultur laugt ihn aus. Sanft, aber spürbar.
 - Rankhilfen, Obstbäume, Beerensträucher, Gewächshaus (ganzjährig), Reisfelder am Wasser, später Tropenfrüchte.
 - **Riesengemüse:** Mit Geduld und guter Zucht wachsen übergroße Exemplare für das Erntefest.
+
+### Beete anlegen – vom Wildwuchs zum Saatbeet
+
+Ein Beet entsteht wie im echten Garten in mehreren Arbeitsgängen mit verschiedenen Werkzeugen. Das ist anfangs Arbeit, aber **ein einmal angelegtes Beet bleibt**: Zwischen zwei Kulturen genügt es, zu lockern und zu harken. Damit unterscheidet sich das Spiel von Farmspielen, in denen jedes Feld vor jeder Saat neu gehackt wird.
+
+| Schritt | Werkzeug | Was passiert | Was dabei abfällt |
+|---|---|---|---|
+| 1. Mähen | Sense | Hohes Gras wird zu kurzem Rasen | Heu |
+| 2. Beet abstecken | Pflöcke und Schnur | Der Spieler zieht ein Rechteck auf; die Schnur zeigt die künftige Beetkante | – |
+| 3. Grasnarbe abstechen | Spaten | Der Rasen wird Stück für Stück abgehoben, darunter liegt roher Boden | Grassoden (für Kompost oder zum Ausbessern von Rasen) |
+| 4. Umgraben | Spaten, später Grabegabel | Der Boden wird gelockert und liegt in groben Schollen | Steine (Baumaterial), Wurzeln, Regenwürmer (Angelköder) |
+| 5. Kompost einarbeiten | Grabegabel | Freiwillig: hebt die Bodenqualität | – |
+| 6. Harken | Rechen | Schollen werden zu feiner, ebener Erde – das Saatbeet ist fertig | Reststeine |
+| 7. Saatrille ziehen und säen | Hacke, Saatgut | Rille ziehen, Samen einlegen, Rille zuschieben | – |
+| 8. Angießen | Gießkanne | Die Saat wird angegossen | – |
+
+Regeln, die es angenehm halten:
+
+- Jeder Schritt wirkt auf eine kleine Fläche vor der Figur; bessere Werkzeuge schaffen mehr auf einmal.
+- Die Grabegabel lockert schonender als der Spaten und erhält die Bodenqualität – ein späteres, besseres Werkzeug.
+- Zu nasser Boden lässt sich schlecht bearbeiten: Direkt nach starkem Regen dauert das Umgraben länger.
+- Mit Freunden wird daraus Arbeitsteilung: Einer mäht, einer sticht ab, einer harkt.
+- Der Boden zeigt jeden Zustand sichtbar: Wildwuchs, Rasen, roher Boden, Schollen, feines Saatbeet, Saatrillen, feuchte Erde.
+
+Die Schrittfolge orientiert sich an Gartenanleitungen (Fläche markieren, Grasnarbe 10–15 cm tief abstechen, etwa spatentief umgraben, Steine und Wurzeln auslesen, Kompost einarbeiten, fein harken, Saatrillen entlang einer Schnur ziehen). Die Reihenfolge der Feinarbeit ist aus mehreren Quellen zusammengesetzt.
 
 ### Sortenzucht (Langzeit-System)
 
