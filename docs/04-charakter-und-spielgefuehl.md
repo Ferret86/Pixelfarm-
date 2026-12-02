@@ -127,16 +127,16 @@ Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Karohemd und Bob), j
 
 **Stand**
 
-- Vorne und hinten: Rumpf und Kopf bleiben fest; Arme und Beine kommen aus zwei von SpriteCook gezeichneten Schrittstellungen (Kontakt und Passage) und deren Spiegelung. Das ergibt vier Schrittphasen pro Zyklus.
-- Seitlich: drehbare Gelenke an Schulter, Hüfte und Knie. Für den verdeckten Rumpf hat SpriteCook eine Fassung ohne Arm erzeugt.
-- Hut: Unter der Krempe liegt eine Schattenfläche, und Haare oberhalb der Hutkante werden ausgeblendet – auch während der Bewegung.
+- Unten, unten-rechts und oben: gemeinsame Geh-Logik aus Gelenken, Beine bewegen sich in die Tiefe, Fuß hebt sich beim Vorschwingen, Arme gegengleich.
+- Seitlich: drehbare Gelenke an Schulter, Hüfte und Knie.
+- Hut: Schattenfläche unter der Krempe; Haare oberhalb der Hutkante werden ausgeblendet, auch in der Bewegung.
 
-**Kosten pro neuem Outfit:** eine Grundfassung je Ansicht, dazu zwei Schrittstellungen für vorne und hinten und eine armlose Fassung für die Seite – zusammen 8 Bilder, rund 96 Credits. Eine neue Frisur oder ein Hut braucht 3 Bilder (36 Credits).
+**Kosten pro neuem Outfit:** ein Bild je gezeichneter Ansicht, für die Seite zusätzlich eine armlose Fassung – 6 Bilder, rund 72 Credits. Eine neue Frisur oder ein Hut: 5 Bilder, rund 60 Credits. Neue Animationen kosten keine Credits.
 
 **Noch offen**
 
-- Diagonalen fehlen, ebenso weitere Animationen (stehen, rennen, Werkzeuge).
-- Vorne und hinten gibt es bisher vier Schrittphasen; Zwischenbilder würden die Bewegung weicher machen.
+- Ansicht oben-rechts fehlt (und damit oben-links).
+- Weitere Animationen (stehen, rennen, Werkzeuge).
 - Umsetzung in Godot.
 
 ### Plan für 8 Richtungen (Stand der Überlegung, noch nicht umgesetzt)
@@ -162,6 +162,8 @@ Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Karohemd und Bob), j
 **Schritt 1 ist umgesetzt** (ohne Credits): Die Diagonale unten-rechts läuft über Gelenke an Hüfte, Knie und Schulter, ohne Spiegelung der Beine. Der Fehler an den Stiefelspitzen (ein Zacken aus dem Auffüllen verdeckter Stellen) ist behoben. Die Vorschau oben zeigt: unten-rechts, rechts, oben, links, unten-links. Die Rückansicht nutzt noch die gezeichneten Schrittstellungen.
 
 **Schritt 2 ist umgesetzt** (36 Credits): Die streng frontale Ansicht „unten“ gibt es mit Bob, Zopf und Hut im Karohemd. Sie läuft über Gelenke ohne seitlichen Ausschlag: Das vordere Bein rückt tiefer ins Bild, das hintere höher, beim Vorschwingen hebt sich der Fuß. Rückmeldung zur Diagonale: Sie wirkt wie Seitwärtslaufen und muss noch überarbeitet werden.
+
+**Feinschliff Diagonale und Rückansicht** (ohne Credits): Beide nutzen jetzt dieselbe Geh-Logik wie die Frontalansicht. Die Beine bewegen sich in die Tiefe statt zur Seite; in der Diagonale kommt ein kleiner Versatz in Laufrichtung dazu, in der Rückansicht rückt das vordere Bein nach oben. Die gespiegelten, gezeichneten Schrittstellungen werden nicht mehr verwendet.
 
 **Schritte und Kosten**
 
