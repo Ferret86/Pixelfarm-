@@ -225,3 +225,9 @@ Zwei Entwürfe in echter Spielgröße (48×64 Pixel), Dateien in `game/assets/ch
 ![Figur in 80 Pixeln](vorschau/figur-80px.png)
 
 Drei Entwürfe in echter Spielgröße (56×80 Pixel), daneben zum Vergleich die 64er-Figur. Dateien in `game/assets/character/stil-leitbild/`.
+
+### Gewählte Figur (80 Pixel)
+
+![Gewählte Figur](vorschau/figur-80px-final.png)
+
+Entwurf A (Blick zum Spieler) mit dem Mund von Entwurf C, von Hand zusammengesetzt: `game/assets/character/stil-leitbild/figur80_final.png`. Sie ist die Vorlage für alle weiteren Ansichten und Teile.
