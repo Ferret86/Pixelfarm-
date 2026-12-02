@@ -256,6 +256,32 @@ class Hinten(Schreiten):
         return fill_holes(self.cut(s, lambda x, y, p: y <= 50 and not near(p, z.getpixel((x, y)))), s)
 
 
+class ObenLinks(Schreiten):
+    """Diagonale nach hinten links: die Figur laeuft von der Kamera weg nach links oben.
+    Das linke Bein im Bild ist das kameranahe und liegt vorn."""
+    name = 'oben_links'; W, H = 88, 96
+    OUTFITS = ('karohemd',)
+    LEG_TOP, SPLIT_X, KNIE_Y, ARM_TOP = 75, 44, 79, 63
+    TIEFE, SEIT = -2, -1.6
+    BEINFOLGE = ('r', 'l')
+
+    def __init__(self): self.src = {n: load(self.name, n) for n in ('mit_hut', 'zopf', 'bob')}
+    def is_head(self, x, y): return y <= 48
+
+    def in_arm(self, x, y):
+        if y < self.ARM_TOP or y > 76: return None
+        if x <= (35 if y <= 66 else 34): return 'l'
+        return 'r' if x >= 54 else None
+
+    def head(self, f):
+        s, b = self.src[f], self.src['bob']
+        return self.cut(s, lambda x, y, p: y <= 48 or (f == 'zopf' and y <= 80 and not near(p, b.getpixel((x, y)))))
+
+    def hat(self):
+        s, z = self.src['mit_hut'], self.src['zopf']
+        return fill_holes(self.cut(s, lambda x, y, p: y <= 50 and not near(p, z.getpixel((x, y)))), s)
+
+
 class Seite(View):
     """Seitenansicht (Blick nach rechts) mit drehbaren Gelenken: Schulter, Huefte, Knie."""
     name = 'seite'; W, H = 88, 96
@@ -333,16 +359,33 @@ def render(path, views, rows, cell=(96, 108), scale=3, ms=100):
     return frames
 
 
-Unten.FEET, UntenLinks.FEET, Hinten.FEET, Seite.FEET = 92, 82, 92, 92          # Zeile der Fusssohle im jeweiligen Bild
+Unten.FEET, UntenLinks.FEET, Hinten.FEET, Seite.FEET, ObenLinks.FEET = 92, 82, 92, 92, 92   # Zeile der Fusssohle
+
+
+def render_kompass(path, V, combo, cell=(96, 108), scale=4, ms=100):
+    """Alle 8 Richtungen als 3x3-Kompass: oben = von der Kamera weg, unten = zur Kamera."""
+    grid = {(1, 2): (V['unten'], False), (2, 2): (V['unten_links'], True), (2, 1): (V['seite'], False),
+            (2, 0): (V['oben_links'], True), (1, 0): (V['hinten'], False), (0, 0): (V['oben_links'], False),
+            (0, 1): (V['seite'], True), (0, 2): (V['unten_links'], False)}
+    frames = []
+    for i in range(N):
+        bg = Image.new('RGBA', (cell[0] * 3, cell[1] * 3), (104, 158, 80, 255)); d = ImageDraw.Draw(bg)
+        for y in range(0, bg.height, 32):
+            for x in range(0, bg.width, 32):
+                if (x // 32 + y // 32) % 2: d.rectangle([x, y, x + 31, y + 31], fill=(98, 150, 76, 255))
+        for (gx, gy), (v, flip) in grid.items():
+            f = v.frame(i, *combo)
+            if flip: f = f.transpose(Image.FLIP_LEFT_RIGHT)
+            ox = gx * cell[0] + (cell[0] - v.W) // 2; oy = gy * cell[1] + cell[1] - 8 - v.FEET
+            cx = gx * cell[0] + cell[0] // 2
+            d.ellipse([cx - 15, oy + v.FEET - 5, cx + 15, oy + v.FEET + 3], fill=(70, 116, 58, 255))
+            bg.alpha_composite(f, (ox, oy))
+        frames.append(bg.convert('RGB').resize((bg.width * scale, bg.height * scale), Image.NEAREST))
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=ms, loop=0)
+    return frames
+
 
 if __name__ == '__main__':
-    views = {v.name: v.build() for v in (Unten(), UntenLinks(), Seite(), Hinten())}
-    rows = [('karohemd', 'zopf', True), ('karohemd', 'bob', False)]
-    fr = render(ROOT + '/docs/vorschau/gliederpuppe-gehen.gif', views, rows[:2])
-    chk = os.environ.get('PUPPE_CHECK')
-    if chk:
-        pick = [0, 1, 2, 3, 5, 6]
-        sheet = Image.new('RGB', (fr[0].width // 2 * 3, fr[0].height // 2 * 2))
-        for n, i in enumerate(pick):
-            sheet.paste(fr[i].resize((fr[0].width // 2, fr[0].height // 2), Image.NEAREST), ((n % 3) * fr[0].width // 2, (n // 3) * fr[0].height // 2))
-        sheet.save(chk)
+    views = {v.name: v.build() for v in (Unten(), UntenLinks(), Seite(), Hinten(), ObenLinks())}
+    render_kompass(ROOT + '/docs/vorschau/gehen-8-richtungen.gif', views, ('karohemd', 'zopf', True))
+    render(ROOT + '/docs/vorschau/gliederpuppe-gehen.gif', views, [('karohemd', 'zopf', True), ('karohemd', 'bob', False)])

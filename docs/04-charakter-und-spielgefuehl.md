@@ -117,9 +117,11 @@ Die Figur besteht aus einzelnen gezeichneten Teilen (Kopf mit Frisur, Hut, Oberk
 
 ## 6. Test der Gliederpuppe
 
-![Gliederpuppe: Gehen in vier Richtungen](vorschau/gliederpuppe-gehen.gif)
+![Gehen in 8 Richtungen](vorschau/gehen-8-richtungen.gif)
 
-Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Karohemd und Bob), jeweils unten, unten-rechts, rechts, oben, links und unten-links (die linken Richtungen gespiegelt). Geh-Zyklus mit 8 Bildern. Die Vorschau stammt aus dem Skript, noch nicht aus Godot.
+Das Hauptaussehen (Karohemd, Zopf, Strohhut) geht in allen acht Richtungen, angeordnet als Kompass: oben läuft die Figur von der Kamera weg, unten auf sie zu. Gezeichnet sind fünf Ansichten (unten, unten-links, seitlich, oben-links, oben); unten-rechts, oben-rechts und die zweite Seite sind Spiegelungen. Geh-Zyklus mit 8 Bildern. Die Vorschau stammt aus dem Skript, noch nicht aus Godot.
+
+Vergleich mit getauschter Frisur ohne Hut: [gliederpuppe-gehen.gif](vorschau/gliederpuppe-gehen.gif)
 
 - Quellbilder je Ansicht: `game/assets/character/puppe/quelle/`
 - Einzelteile je Ansicht: `game/assets/character/puppe/teile/`
@@ -127,7 +129,7 @@ Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Karohemd und Bob), j
 
 **Stand**
 
-- Unten, unten-links und oben: gemeinsame Geh-Logik aus Gelenken, Beine bewegen sich in die Tiefe, Fuß hebt sich beim Vorschwingen, Arme gegengleich.
+- Unten, unten-links, oben-links und oben: gemeinsame Geh-Logik aus Gelenken, Beine bewegen sich in die Tiefe, Fuß hebt sich beim Vorschwingen, Arme gegengleich.
 - Seitlich: drehbare Gelenke an Schulter, Hüfte und Knie.
 - Hut: Schattenfläche unter der Krempe; Haare oberhalb der Hutkante werden ausgeblendet, auch in der Bewegung.
 
@@ -135,7 +137,7 @@ Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Karohemd und Bob), j
 
 **Noch offen**
 
-- Ansicht oben-rechts fehlt (und damit oben-links).
+- Die Latzhose gibt es noch nicht für die Ansichten unten und oben-links (rund 24 Credits).
 - Weitere Animationen (stehen, rennen, Werkzeuge).
 - Umsetzung in Godot.
 
@@ -215,8 +217,6 @@ Zusammen rund 70–100 Credits für das Hauptaussehen (Karohemd, Zopf, Hut). Die
 - **Kleine Momente:** Zufällige Ereignisse (ein Kalb wird geboren, ein Wanderzirkus kommt, ein Glimmling folgt dir einen Tag lang) halten den Alltag frisch.
 
 ## 8. Ergebnis des ersten Tests (gezeichnete Sprites – verworfen)
-
-![Geh-Animation in 8 Richtungen](vorschau/gehen_8_richtungen.gif)
 
 Erzeugt mit SpriteCook: Grundfigur, zwei Diagonal-Ansichten und fünf Geh-Zyklen à 8 Bilder (184 Credits). Die linken drei Richtungen sind gespiegelt. Dateien liegen in `game/assets/character/farmerin/`, die SpriteCook-Kennungen in `spritecook-assets.json`.
 

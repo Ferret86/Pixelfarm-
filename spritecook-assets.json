@@ -244,5 +244,23 @@
     "sha12": "ea2e5932a5f1",
     "label": "Puppe Quelle: unten/mit_hut",
     "file": "game/assets/character/puppe/quelle/unten/mit_hut.png"
+  },
+  {
+    "asset_id": "f8016c40-88e1-4caa-be9f-424261f86140",
+    "sha12": "f48cf8158f16",
+    "label": "Puppe Quelle: oben_links/bob",
+    "file": "game/assets/character/puppe/quelle/oben_links/bob.png"
+  },
+  {
+    "asset_id": "4a721098-18a3-4933-acd2-fea568894468",
+    "sha12": "08b5a0a45416",
+    "label": "Puppe Quelle: oben_links/zopf",
+    "file": "game/assets/character/puppe/quelle/oben_links/zopf.png"
+  },
+  {
+    "asset_id": "a9bb304c-60a9-4293-9190-4f72ef040574",
+    "sha12": "91f3ef426720",
+    "label": "Puppe Quelle: oben_links/mit_hut",
+    "file": "game/assets/character/puppe/quelle/oben_links/mit_hut.png"
   }
 ]
