@@ -29,6 +29,23 @@ func _ready() -> void:
 	_body = _make_layer()
 	_head = _make_layer()
 	apply_look()
+	var shape := CollisionShape2D.new()
+	var kreis := CircleShape2D.new()
+	kreis.radius = 5.0
+	shape.shape = kreis
+	shape.position = Vector2(0, -3)
+	add_child(shape)
+
+
+## Weicher Schatten unter den Fuessen (wird vor den Ebenen gezeichnet).
+func _draw() -> void:
+	draw_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.35))
+	draw_circle(Vector2.ZERO, 13.0, Color(0, 0, 0, 0.22))
+
+
+## Die sichtbaren Ebenen der Figur, z. B. fuer Spiegelbilder.
+func ebenen() -> Array:
+	return [_body, _head]
 
 
 func _make_layer() -> Sprite2D:

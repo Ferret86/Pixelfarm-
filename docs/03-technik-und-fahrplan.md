@@ -61,6 +61,30 @@ Jede entzündete Laterne schaltet in ihrer Region zusätzliche Animationsebenen 
 
 ---
 
+### Stand der Effekte in Godot
+
+![Effekt-Demo aus Godot](vorschau/godot-effekte.gif)
+
+In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bereits, ohne SpriteCook-Credits:
+
+| Effekt | Umsetzung |
+|---|---|
+| Wasserspiegelung der Figur | gespiegelte Kopie der Figur, nur im Wasser sichtbar, wellig verzerrt und bläulich |
+| Wasser | Tiefenverlauf, wandernde Wellen, Glitzern, atmender Uferschaum |
+| Gras und Blumen im Wind | Böen laufen als Welle über die Wiese; Halme biegen sich weg, wenn die Figur hindurchläuft |
+| Wolkenschatten | ziehen langsam über die Wiese |
+| Blütenblätter | treiben mit dem Wind durchs Bild |
+| Tag-Nacht-Verlauf | Morgenrot, Tag, Abendrot, Nacht |
+| Laterne | warmes Licht, das bei Dämmerung angeht |
+| Glühwürmchen | erscheinen nachts am Teich |
+| Schatten und Kamera | weicher Schatten unter der Figur, sanft nachziehende Kamera |
+
+Gras, Blumen, Laterne, Wiese und Teich sind dabei Platzhalter, die im Code erzeugt werden. Die Effekte bleiben, die Platzhalter werden später durch gemalte SpriteCook-Grafiken ersetzt.
+
+**Noch nicht umgesetzt:** Wetter (Regen, Pfützen, Schnee, Nebel), Lichtstrahlen, Spiegelung von Gegenständen, Fußspuren und Staub, Normal Maps.
+
+---
+
 ## 4. Multiplayer-Technik
 
 - **GodotSteam** bindet Steamworks an (Freundesliste, Lobbys, Einladungen, Erfolge, Cloud-Speicherstände).
