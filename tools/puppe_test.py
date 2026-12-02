@@ -1,151 +1,297 @@
-"""Gliederpuppen-Test: zerlegt die deckungsgleichen Quellbilder in Teile und
-rendert eine Geh-Animation (Ansicht von vorne) mit tauschbaren Frisuren/Outfits.
-Aufruf: python3 tools/puppe_test.py"""
+"""Gliederpuppen-Test.
+
+Zerlegt die deckungsgleichen Quellbilder (vorne, seite, hinten) in Teile und
+rendert eine Geh-Animation mit tauschbaren Frisuren, Outfits und Hut.
+Aufruf: python3 tools/puppe_test.py
+"""
 from PIL import Image, ImageDraw
-import os
+import math, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 Q = ROOT + '/game/assets/character/puppe/quelle/'
 T = ROOT + '/game/assets/character/puppe/teile/'
-W, H = 72, 88
-LEG_TOP, ARM_TOP, SPLIT_X = 64, 52, 35
+N = 8                                   # Bilder pro Geh-Zyklus
+OUTFITS = ('karohemd', 'latzhose')
+FRISUREN = ('zopf', 'bob')
+SRC_OUTFIT = {'karohemd': 'bob', 'latzhose': 'latzhose'}
 
-hut_src, zopf, bob, latz = [Image.open(Q + n + '.png').convert('RGBA')
-                            for n in ('mit_hut', 'zopf', 'bob', 'latzhose')]
 
-def new(): return Image.new('RGBA', (W, H))
+def load(view, name): return Image.open(f'{Q}{view}/{name}.png').convert('RGBA')
 def dark(p): return p[3] > 0 and p[0] + p[1] + p[2] < 110
+def near(a, b): return a[3] == b[3] and sum(abs(a[i] - b[i]) for i in range(3)) <= 45
+def shade(im, f=0.72):
+    r, g, b, a = im.split()
+    return Image.merge('RGBA', [c.point(lambda v: int(v * f)) for c in (r, g, b)] + [a])
 
-# --- Masken -----------------------------------------------------------
-def near(a, b): return sum(abs(a[i] - b[i]) for i in range(3)) <= 45
 
-def head_mask():
-    """Kopf = alles oberhalb der Schultern; im Uebergang nur, was in beiden Outfits gleich ist."""
-    m = set()
-    for y in range(0, 43):
-        for x in range(W):
-            a, b = bob.getpixel((x, y)), latz.getpixel((x, y))
-            if a[3] and (y <= 37 or (b[3] and near(a, b))): m.add((x, y))
-    return m
-HEAD = head_mask()
-
-def in_arm(x, y):
-    if y < ARM_TOP or y > 65: return None
-    if x <= (26 if y <= 55 else 25): return 'arm_l'
-    if x >= 46: return 'arm_r'
-    return None
-
-def body_parts(src):
-    parts = {k: new() for k in ('torso', 'arm_l', 'arm_r', 'bein_l', 'bein_r')}
-    for y in range(H):
-        for x in range(W):
-            p = src.getpixel((x, y))
-            if not p[3] or (x, y) in HEAD: continue
-            arm = in_arm(x, y)
-            if arm: parts[arm].putpixel((x, y), p)
-            elif y >= LEG_TOP:
-                parts['bein_l' if x <= SPLIT_X else 'bein_r'].putpixel((x, y), p)
-                if y == LEG_TOP and dark(p): parts['torso'].putpixel((x, y), p)
-            else: parts['torso'].putpixel((x, y), p)
-    # Verdeckte Bereiche auffuellen, damit beim Bewegen keine Luecken entstehen
-    for k in ('arm_l', 'arm_r', 'bein_l', 'bein_r'):          # nach oben verlaengern
-        im = parts[k]
-        for x in range(W):
-            ys = [y for y in range(H) if im.getpixel((x, y))[3]]
-            if ys:
-                for d in (1, 2, 3): im.putpixel((x, ys[0] - d), im.getpixel((x, ys[0] + (1 if k.startswith('bein') else 0))))
-    t = parts['torso']                                          # unter dem Kopf
-    for x in range(W):
-        ys = [y for y in range(36, 50) if t.getpixel((x, y))[3]]
-        if ys:
-            for d in (1, 2):
-                if (x, ys[0] - d) in HEAD: t.putpixel((x, ys[0] - d), t.getpixel((x, ys[0])))
-    return parts
-
-def head_from(src, zopf_region=None):
-    """Kopf aus einem Quellbild; zopf_region nimmt zusaetzlich Haar ausserhalb der Kopfmaske mit."""
-    im = new()
-    for y in range(H):
-        for x in range(W):
-            p = src.getpixel((x, y))
-            if not p[3]: continue
-            if (x, y) in HEAD or (zopf_region and zopf_region(x, y) and not near(p, bob.getpixel((x, y)))):
-                im.putpixel((x, y), p)
-    return im
-
-HUTFARBEN = {(236, 181, 101), (199, 133, 66), (174, 109, 60), (156, 93, 52), (111, 60, 43)}
-
-def hat_part():
-    im = new(); straw = set()
-    for y in range(0, 34):
-        for x in range(W):
-            p = hut_src.getpixel((x, y))
-            if p[3] and p[:3] in HUTFARBEN: straw.add((x, y))
-    for y in range(0, 34):
-        for x in range(W):
-            p = hut_src.getpixel((x, y))
-            if dark(p) and any((x + dx, y + dy) in straw for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
-                im.putpixel((x, y), p)
-    for (x, y) in straw: im.putpixel((x, y), hut_src.getpixel((x, y)))
-    # eingeschlossene Loecher schliessen (Flutfuellung von aussen)
+def fill_holes(im, src):
+    """Eingeschlossene Loecher mit Pixeln aus src schliessen (Flutfuellung von aussen)."""
+    W, H = im.size
     solid = {(x, y) for y in range(H) for x in range(W) if im.getpixel((x, y))[3]}
-    seen = set(); stack = [(0, 0)]
+    seen, stack = set(), [(0, 0)]
     while stack:
         x, y = stack.pop()
         if (x, y) in seen or (x, y) in solid or not (0 <= x < W and 0 <= y < H): continue
         seen.add((x, y)); stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
     for y in range(H):
         for x in range(W):
-            if (x, y) not in seen and (x, y) not in solid: im.putpixel((x, y), hut_src.getpixel((x, y)))
+            if (x, y) not in seen and (x, y) not in solid: im.putpixel((x, y), src.getpixel((x, y)))
     return im
 
-OUTFITS = {'karohemd': body_parts(bob), 'latzhose': body_parts(latz)}
-HAARE = {'bob': head_from(bob), 'zopf': head_from(zopf, lambda x, y: x >= 40 and y <= 58)}
-HUT = hat_part()
 
-os.makedirs(T, exist_ok=True)
-for o, ps in OUTFITS.items():
-    for k, im in ps.items(): im.save(f'{T}{o}_{k}.png')
-for k, im in HAARE.items(): im.save(f'{T}kopf_{k}.png')
-HUT.save(T + 'hut_stroh.png')
+def extend_up(im, rows, skip=0):
+    """Teil nach oben verlaengern, damit es unter dem darueberliegenden Teil verschwindet."""
+    W, H = im.size
+    for x in range(W):
+        ys = [y for y in range(H) if im.getpixel((x, y))[3]]
+        if ys:
+            for d in range(1, rows + 1):
+                if ys[0] - d >= 0: im.putpixel((x, ys[0] - d), im.getpixel((x, ys[0] + skip)))
+    return im
 
-# --- Animation: Gehen von vorne, 8 Bilder -----------------------------
-BEIN_L = [0, -2, -3, -2, 0, 0, 0, 0]
-BEIN_R = [0, 0, 0, 0, 0, -2, -3, -2]
-KOERPER = [1, 0, -1, 0, 1, 0, -1, 0]
-ARM_L = [0, 1, 1, 1, 0, -1, -1, -1]
-N = 8
 
-def frame(i, outfit, haar, hut):
-    ps = OUTFITS[outfit]; c = new()
-    by = KOERPER[i]; ky = KOERPER[(i - 1) % N]; hy = KOERPER[(i - 2) % N]
-    def put(im, dx, dy):
-        l = new(); l.paste(im, (dx, dy)); c.alpha_composite(l)
-    put(ps['bein_l'], 0, BEIN_L[i]); put(ps['bein_r'], 0, BEIN_R[i])
-    put(ps['arm_l'], 0, by + ARM_L[i]); put(ps['arm_r'], 0, by - ARM_L[i])
-    put(ps['torso'], 0, by)
-    put(HAARE[haar], 0, ky)
-    if hut: put(HUT, 0, hy)
-    return c
+def rotate(im, pivot, deg, to=None):
+    """Pixelgenaue Drehung um pivot (positiv = Fuss/Hand nach rechts); pivot landet auf to."""
+    W, H = im.size; to = to or pivot
+    out = Image.new('RGBA', (W, H)); c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    for y in range(H):
+        for x in range(W):
+            dx, dy = x - to[0], y - to[1]
+            sx, sy = round(pivot[0] + dx * c - dy * s), round(pivot[1] + dx * s + dy * c)
+            if 0 <= sx < W and 0 <= sy < H:
+                p = im.getpixel((sx, sy))
+                if p[3]: out.putpixel((x, y), p)
+    return out
 
-def render(path, combos, scale=5):
+
+def rot_point(p, pivot, deg):
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    dx, dy = p[0] - pivot[0], p[1] - pivot[1]
+    return (pivot[0] + dx * c + dy * s, pivot[1] - dx * s + dy * c)
+
+
+class View:
+    """Gemeinsame Logik; Unterklassen legen Masken und Bewegung fest."""
+    name = ''; W = H = 0
+
+    def new(self): return Image.new('RGBA', (self.W, self.H))
+
+    def cut(self, src, test):
+        im = self.new()
+        for y in range(self.H):
+            for x in range(self.W):
+                p = src.getpixel((x, y))
+                if p[3] and test(x, y, p): im.putpixel((x, y), p)
+        return im
+
+    def underside(self, hat, head):
+        """Schattenflaeche zwischen Hutunterseite und Kopf, damit kein Hintergrund durchscheint."""
+        im = self.new(); col = (78, 16, 26, 255)
+        for x in range(self.W):
+            hy = [y for y in range(self.H) if hat.getpixel((x, y))[3]]
+            if not hy: continue
+            below = [y for y in range(max(hy) + 1, self.H) if head.getpixel((x, y))[3]]
+            end = below[0] + 4 if below and below[0] - max(hy) <= 9 else max(hy)
+            for y in range(min(hy) + 1, end): im.putpixel((x, y), col)
+        return im
+
+    def build(self):
+        self.koepfe = {f: self.head(f) for f in FRISUREN}
+        self.hut = self.hat()
+        self.hut_unten = {f: self.underside(self.hut, h) for f, h in self.koepfe.items()}
+        self.koerper = {o: self.body(o) for o in OUTFITS}
+        d = f'{T}{self.name}/'; os.makedirs(d, exist_ok=True)
+        for f, im in self.koepfe.items(): im.save(f'{d}kopf_{f}.png')
+        self.hut.save(d + 'hut_stroh.png')
+        for o, ps in self.koerper.items():
+            for k, im in ps.items(): im.save(f'{d}{o}_{k}.png')
+        return self
+
+    def put(self, c, im, dx=0, dy=0):
+        l = self.new(); l.paste(im, (dx, dy)); c.alpha_composite(l)
+
+    def top(self, c, i, haar, hut, K):
+        ky, hy = K[(i - 1) % N], K[(i - 2) % N]          # Kopf und Hut schwingen leicht nach
+        if hut: self.put(c, self.hut_unten[haar], 0, hy)
+        self.put(c, self.koepfe[haar], 0, ky)
+        if hut: self.put(c, self.hut, 0, hy)
+
+
+class Frontal(View):
+    """Vorder- und Rueckansicht: Arme haengen seitlich, Beine heben sich abwechselnd."""
+    BEIN_L = [0, -2, -3, -2, 0, 0, 0, 0]
+    BEIN_R = [0, 0, 0, 0, 0, -2, -3, -2]
+    K = [1, 0, -1, 0, 1, 0, -1, 0]
+    ARM = [0, 1, 1, 1, 0, -1, -1, -1]
+
+    def body(self, outfit):
+        src = self.src[SRC_OUTFIT[outfit]]
+        parts = {k: self.new() for k in ('torso', 'arm_l', 'arm_r', 'bein_l', 'bein_r')}
+        for y in range(self.H):
+            for x in range(self.W):
+                p = src.getpixel((x, y))
+                if not p[3] or self.is_head(x, y): continue
+                arm = self.in_arm(x, y)
+                if arm: parts[arm].putpixel((x, y), p)
+                elif y >= self.LEG_TOP:
+                    parts['bein_l' if x <= self.SPLIT_X else 'bein_r'].putpixel((x, y), p)
+                    if y == self.LEG_TOP and dark(p): parts['torso'].putpixel((x, y), p)
+                else: parts['torso'].putpixel((x, y), p)
+        for k in ('arm_l', 'arm_r'): extend_up(parts[k], 3)
+        for k in ('bein_l', 'bein_r'): extend_up(parts[k], 3, skip=1)
+        extend_up(parts['torso'], 2)
+        return parts
+
+    def frame(self, i, outfit, haar, hut):
+        ps = self.koerper[outfit]; c = self.new(); by = self.K[i]
+        self.put(c, ps['bein_l'], 0, self.BEIN_L[i]); self.put(c, ps['bein_r'], 0, self.BEIN_R[i])
+        self.put(c, ps['arm_l'], 0, by + self.ARM[i]); self.put(c, ps['arm_r'], 0, by - self.ARM[i])
+        self.put(c, ps['torso'], 0, by)
+        self.top(c, i, haar, hut, self.K)
+        return c
+
+
+class Vorne(Frontal):
+    name = 'vorne'; W, H = 72, 88
+    LEG_TOP, SPLIT_X = 64, 35
+    HUTFARBEN = {(236, 181, 101), (199, 133, 66), (174, 109, 60), (156, 93, 52), (111, 60, 43)}
+
+    def __init__(self):
+        self.src = {n: load('vorne', n) for n in ('mit_hut', 'zopf', 'bob', 'latzhose')}
+        b, l = self.src['bob'], self.src['latzhose']
+        # Kopf = alles ueber den Schultern; im Uebergang nur, was in beiden Outfits gleich ist
+        self.HEAD = {(x, y) for y in range(43) for x in range(self.W)
+                     if b.getpixel((x, y))[3] and (y <= 37 or near(b.getpixel((x, y)), l.getpixel((x, y))))}
+
+    def is_head(self, x, y): return (x, y) in self.HEAD
+
+    def in_arm(self, x, y):
+        if y < 52 or y > 65: return None
+        if x <= (26 if y <= 55 else 25): return 'arm_l'
+        return 'arm_r' if x >= 46 else None
+
+    def head(self, f):
+        s, b = self.src[f], self.src['bob']
+        return self.cut(s, lambda x, y, p: self.is_head(x, y) or
+                        (f == 'zopf' and x >= 40 and y <= 58 and not near(p, b.getpixel((x, y)))))
+
+    def hat(self):
+        s = self.src['mit_hut']
+        straw = {(x, y) for y in range(34) for x in range(self.W)
+                 if s.getpixel((x, y))[3] and s.getpixel((x, y))[:3] in self.HUTFARBEN}
+        im = self.cut(s, lambda x, y, p: (x, y) in straw or (y < 34 and dark(p) and any(
+            (x + dx, y + dy) in straw for dx in (-1, 0, 1) for dy in (-1, 0, 1))))
+        return fill_holes(im, s)
+
+
+class Hinten(Frontal):
+    name = 'hinten'; W, H = 88, 96
+    LEG_TOP, SPLIT_X = 75, 45
+
+    def __init__(self): self.src = {n: load('hinten', n) for n in ('mit_hut', 'zopf', 'bob', 'latzhose')}
+    def is_head(self, x, y): return y <= 49
+
+    def in_arm(self, x, y):
+        if y < 63 or y > 76: return None
+        if x <= (34 if y <= 65 else 35): return 'arm_l'
+        return 'arm_r' if x >= (54 if y <= 65 else 55) else None
+
+    def head(self, f):
+        s, b = self.src[f], self.src['bob']
+        return self.cut(s, lambda x, y, p: y <= 49 or (f == 'zopf' and y <= 80 and not near(p, b.getpixel((x, y)))))
+
+    def hat(self):
+        s, z = self.src['mit_hut'], self.src['zopf']
+        return fill_holes(self.cut(s, lambda x, y, p: y <= 50 and not near(p, z.getpixel((x, y)))), s)
+
+
+class Seite(View):
+    """Seitenansicht (Blick nach rechts) mit drehbaren Gelenken: Schulter, Huefte, Knie."""
+    name = 'seite'; W, H = 88, 96
+    LEG_TOP = 75
+    HUEFTE, KNIE, SCHULTER = (44, 73), (44, 80), (43, 55)
+    SCHRITT, ARMSCHWUNG, KNIEBEUGE = 24, 20, 38
+    K = [round(18 * (1 - math.cos(math.radians(24 * math.cos(2 * math.pi * i / N))))) for i in range(N)]
+
+    def __init__(self):
+        self.src = {n: load('seite', n) for n in ('mit_hut', 'zopf', 'bob', 'latzhose', 'ohne_arm', 'latzhose_ohne_arm')}
+
+    def head(self, f):
+        s, b = self.src[f], self.src['bob']
+        return self.cut(s, lambda x, y, p: y <= 49 or (f == 'zopf' and y <= 80 and x <= 40 and not near(p, b.getpixel((x, y)))))
+
+    def hat(self):
+        s, z = self.src['mit_hut'], self.src['zopf']
+        return fill_holes(self.cut(s, lambda x, y, p: y <= 50 and not near(p, z.getpixel((x, y)))), s)
+
+    def body(self, outfit):
+        full = self.src[SRC_OUTFIT[outfit]]
+        bare = self.src['ohne_arm' if outfit == 'karohemd' else 'latzhose_ohne_arm']
+        torso = self.cut(bare, lambda x, y, p: 50 <= y < self.LEG_TOP or (y == self.LEG_TOP and dark(p)))
+        extend_up(torso, 2)
+        # Arm = Aermel-Band aus dem Vollbild + alles, was sich vom armlosen Koerper unterscheidet
+        arm = self.cut(full, lambda x, y, p: (38 <= x <= 47 and 53 <= y <= 61) or
+                       (60 <= y <= 78 and 34 <= x <= 50 and not near(p, bare.getpixel((x, y)))))
+        ober = extend_up(self.cut(bare, lambda x, y, p: self.LEG_TOP <= y <= 80), 5)
+        unter = self.cut(bare, lambda x, y, p: y >= 79)
+        return {'torso': torso, 'arm': arm, 'oberschenkel': ober, 'unterschenkel': unter}
+
+    def leg(self, ps, phase, by, far):
+        th = self.SCHRITT * math.cos(phase)
+        bend = self.KNIEBEUGE * max(0.0, -math.sin(phase))       # Knie beugt sich beim Vorschwingen
+        hip = (self.HUEFTE[0], self.HUEFTE[1] + by)
+        kx, ky = rot_point(self.KNIE, self.HUEFTE, th)
+        knee = (round(kx), round(ky) + by)
+        o = rotate(ps['oberschenkel'], self.HUEFTE, th, hip)
+        u = rotate(ps['unterschenkel'], self.KNIE, th - bend, knee)
+        l = self.new(); l.alpha_composite(u); l.alpha_composite(o)
+        return shade(l) if far else l
+
+    def frame(self, i, outfit, haar, hut):
+        ps = self.koerper[outfit]; c = self.new(); by = self.K[i]; ph = 2 * math.pi * i / N
+        sh = (self.SCHULTER[0], self.SCHULTER[1] + by); a = self.ARMSCHWUNG * math.cos(ph)
+        c.alpha_composite(shade(rotate(ps['arm'], self.SCHULTER, a, sh)))            # hinterer Arm
+        c.alpha_composite(self.leg(ps, ph + math.pi, by, True))                       # hinteres Bein
+        c.alpha_composite(self.leg(ps, ph, by, False))
+        self.put(c, ps['torso'], 0, by)
+        self.top(c, i, haar, hut, self.K)
+        c.alpha_composite(rotate(ps['arm'], self.SCHULTER, -a, sh))                   # vorderer Arm
+        return c
+
+
+def render(path, views, rows, cell=(96, 108), scale=4, ms=100):
+    """rows: Liste von (outfit, haar, hut); Spalten: vorne, rechts, hinten, links."""
+    V = views; cols = [(V['vorne'], False), (V['seite'], False), (V['hinten'], False), (V['seite'], True)]
     frames = []
     for i in range(N):
-        bg = Image.new('RGBA', (len(combos) * 80, 104), (104, 158, 80, 255))
+        bg = Image.new('RGBA', (cell[0] * len(cols), cell[1] * len(rows)), (104, 158, 80, 255))
         d = ImageDraw.Draw(bg)
-        for y in range(0, 104, 32):
+        for y in range(0, bg.height, 32):
             for x in range(0, bg.width, 32):
                 if (x // 32 + y // 32) % 2: d.rectangle([x, y, x + 31, y + 31], fill=(98, 150, 76, 255))
-        for n, cb in enumerate(combos):
-            d.ellipse([n * 80 + 24, 86, n * 80 + 56, 94], fill=(70, 116, 58, 255))
-            bg.alpha_composite(frame(i, *cb), (n * 80 + 4, 6))
+        for r, combo in enumerate(rows):
+            for n, (v, flip) in enumerate(cols):
+                f = v.frame(i, *combo); box = f.getbbox()
+                if flip: f = f.transpose(Image.FLIP_LEFT_RIGHT)
+                ox = n * cell[0] + (cell[0] - v.W) // 2; oy = r * cell[1] + cell[1] - 8 - v.FEET
+                d.ellipse([n * cell[0] + cell[0] // 2 - 15, oy + v.FEET - 5, n * cell[0] + cell[0] // 2 + 15, oy + v.FEET + 3],
+                          fill=(70, 116, 58, 255))
+                bg.alpha_composite(f, (ox, oy))
         frames.append(bg.convert('RGB').resize((bg.width * scale, bg.height * scale), Image.NEAREST))
-    frames[0].save(path, save_all=True, append_images=frames[1:], duration=100, loop=0)
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=ms, loop=0)
     return frames
 
+
+Vorne.FEET, Hinten.FEET, Seite.FEET = 82, 92, 92          # Zeile der Fusssohle im jeweiligen Bild
+
 if __name__ == '__main__':
-    combos = [('karohemd', 'zopf', True), ('karohemd', 'bob', False), ('latzhose', 'zopf', False), ('latzhose', 'bob', True)]
-    fr = render(ROOT + '/docs/vorschau/gliederpuppe-gehen.gif', combos)
-    sheet = Image.new('RGB', (fr[0].width, fr[0].height * 2))
-    sheet.paste(fr[0], (0, 0)); sheet.paste(fr[2], (0, fr[0].height))
-    sheet.save(os.environ.get('PUPPE_CHECK', '/tmp/puppe_check.png'))
+    views = {v.name: v.build() for v in (Vorne(), Seite(), Hinten())}
+    rows = [('karohemd', 'zopf', True), ('latzhose', 'bob', False), ('latzhose', 'zopf', True), ('karohemd', 'bob', False)]
+    fr = render(ROOT + '/docs/vorschau/gliederpuppe-gehen.gif', views, rows[:2])
+    chk = os.environ.get('PUPPE_CHECK')
+    if chk:
+        pick = [0, 1, 2, 3, 5, 6]
+        sheet = Image.new('RGB', (fr[0].width // 2 * 3, fr[0].height // 2 * 2))
+        for n, i in enumerate(pick):
+            sheet.paste(fr[i].resize((fr[0].width // 2, fr[0].height // 2), Image.NEAREST), ((n % 3) * fr[0].width // 2, (n // 3) * fr[0].height // 2))
+        sheet.save(chk)

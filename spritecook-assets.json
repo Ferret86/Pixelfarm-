@@ -105,18 +105,78 @@
     "asset_id": "ab74b7cf-7ae4-462f-bae9-64542b4aec83",
     "sha12": "0d3606180626",
     "label": "Puppe Quelle: ohne Hut, Zopf",
-    "file": "game/assets/character/puppe/quelle/zopf.png"
+    "file": "game/assets/character/puppe/quelle/vorne/zopf.png"
   },
   {
     "asset_id": "3d2f104d-a0b7-4b3f-92d1-c7f424911889",
     "sha12": "590a28e425c4",
     "label": "Puppe Quelle: Bob",
-    "file": "game/assets/character/puppe/quelle/bob.png"
+    "file": "game/assets/character/puppe/quelle/vorne/bob.png"
   },
   {
     "asset_id": "013b2324-607c-4a3c-8510-40b13a91ad96",
     "sha12": "8f5331bf9897",
     "label": "Puppe Quelle: Latzhose",
-    "file": "game/assets/character/puppe/quelle/latzhose.png"
+    "file": "game/assets/character/puppe/quelle/vorne/latzhose.png"
+  },
+  {
+    "asset_id": "29881c99-4bbc-4fce-924b-00cce6842b78",
+    "sha12": "39f939441e18",
+    "label": "Puppe Quelle: seite/bob",
+    "file": "game/assets/character/puppe/quelle/seite/bob.png"
+  },
+  {
+    "asset_id": "6c9d4edd-4d3d-4c9b-9e39-eeb72cd6d18b",
+    "sha12": "2313e4ff9aac",
+    "label": "Puppe Quelle: hinten/bob",
+    "file": "game/assets/character/puppe/quelle/hinten/bob.png"
+  },
+  {
+    "asset_id": "1aa46081-faea-4354-8215-3d52e422f999",
+    "sha12": "c3bfe89fed1d",
+    "label": "Puppe Quelle: seite/zopf",
+    "file": "game/assets/character/puppe/quelle/seite/zopf.png"
+  },
+  {
+    "asset_id": "70c3d0aa-912f-4dc1-a98e-6d4387def8c0",
+    "sha12": "d934fbc59196",
+    "label": "Puppe Quelle: seite/latzhose",
+    "file": "game/assets/character/puppe/quelle/seite/latzhose.png"
+  },
+  {
+    "asset_id": "e332b862-bec9-437d-bb51-c407febf3137",
+    "sha12": "3c0cfc13efde",
+    "label": "Puppe Quelle: seite/ohne_arm",
+    "file": "game/assets/character/puppe/quelle/seite/ohne_arm.png"
+  },
+  {
+    "asset_id": "bc2355a0-36fb-480c-a992-1de73deba8bf",
+    "sha12": "a1ff11c81e2a",
+    "label": "Puppe Quelle: hinten/zopf",
+    "file": "game/assets/character/puppe/quelle/hinten/zopf.png"
+  },
+  {
+    "asset_id": "76ea2c5e-5718-4b72-ac8e-36a7801e12a5",
+    "sha12": "74b99d90be4a",
+    "label": "Puppe Quelle: hinten/latzhose",
+    "file": "game/assets/character/puppe/quelle/hinten/latzhose.png"
+  },
+  {
+    "asset_id": "67c2e45d-3f0f-45cc-a44b-41188b5415ff",
+    "sha12": "4d89bfa8a309",
+    "label": "Puppe Quelle: seite/mit_hut",
+    "file": "game/assets/character/puppe/quelle/seite/mit_hut.png"
+  },
+  {
+    "asset_id": "949e6daa-0c3c-46ab-9ba0-40cb797c862c",
+    "sha12": "462e7b839c44",
+    "label": "Puppe Quelle: hinten/mit_hut",
+    "file": "game/assets/character/puppe/quelle/hinten/mit_hut.png"
+  },
+  {
+    "asset_id": "6c8f1716-a500-45ed-92a0-a3116af6968a",
+    "sha12": "17465e450783",
+    "label": "Puppe Quelle: seite/latzhose_ohne_arm",
+    "file": "game/assets/character/puppe/quelle/seite/latzhose_ohne_arm.png"
   }
 ]

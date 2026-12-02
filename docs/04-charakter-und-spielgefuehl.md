@@ -117,15 +117,25 @@ Die Figur besteht aus einzelnen gezeichneten Teilen (Kopf mit Frisur, Hut, Oberk
 
 ## 6. Test der Gliederpuppe
 
-![Gliederpuppe: Gehen mit getauschten Teilen](vorschau/gliederpuppe-gehen.gif)
+![Gliederpuppe: Gehen in vier Richtungen](vorschau/gliederpuppe-gehen.gif)
 
-Vier Kombinationen aus zwei Frisuren (Zopf, Bob), zwei Outfits (Karohemd, Latzhose) und Strohhut, alle mit derselben Geh-Animation von vorne (8 Bilder). Die Vorschau stammt aus dem Skript, noch nicht aus Godot.
+Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Latzhose und Bob), jeweils von vorne, nach rechts, von hinten und nach links (gespiegelt). Geh-Zyklus mit 8 Bildern. Die Vorschau stammt aus dem Skript, noch nicht aus Godot.
 
-- Quellbilder: `game/assets/character/puppe/quelle/`
-- Einzelteile: `game/assets/character/puppe/teile/`
+- Quellbilder je Ansicht: `game/assets/character/puppe/quelle/`
+- Einzelteile je Ansicht: `game/assets/character/puppe/teile/`
 - Skript: `tools/puppe_test.py`
 
-**Noch offen:** Arme und Beine bewegen sich bisher nur auf und ab (keine Drehung in Ellbogen und Knie), Seiten- und Rückansicht fehlen, ebenso die Umsetzung in Godot.
+**Stand**
+
+- Vorne und hinten: Beine heben sich abwechselnd, Arme und Oberkörper wippen mit.
+- Seitlich: drehbare Gelenke an Schulter, Hüfte und Knie. Für den verdeckten Rumpf hat SpriteCook eine Fassung ohne Arm erzeugt.
+- Unter der Hutkrempe liegt eine Schattenfläche, damit kein Hintergrund durchscheint.
+
+**Noch offen**
+
+- Seitenansicht ist noch rau: gedrehte Beine und Arme zeigen Treppchen, der Schritt ist kurz.
+- Diagonalen fehlen, ebenso weitere Animationen (stehen, rennen, Werkzeuge).
+- Umsetzung in Godot.
 
 ## 7. Weitere Gameplay-Vorschläge
 
