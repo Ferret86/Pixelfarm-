@@ -226,5 +226,23 @@
     "sha12": "3bd5c999a02e",
     "label": "Puppe Quelle: hinten/latzhose_passage",
     "file": "game/assets/character/puppe/quelle/hinten/latzhose_passage.png"
+  },
+  {
+    "asset_id": "b99029d6-3887-424a-9e6f-b4b8b2cd9ff9",
+    "sha12": "0b4f2b043b19",
+    "label": "Puppe Quelle: unten/bob",
+    "file": "game/assets/character/puppe/quelle/unten/bob.png"
+  },
+  {
+    "asset_id": "6ea4b25d-a804-4ec5-95e2-6291d1d30a3b",
+    "sha12": "9565519eedc9",
+    "label": "Puppe Quelle: unten/zopf",
+    "file": "game/assets/character/puppe/quelle/unten/zopf.png"
+  },
+  {
+    "asset_id": "da6aea86-202c-4672-a7cd-011738922594",
+    "sha12": "ea2e5932a5f1",
+    "label": "Puppe Quelle: unten/mit_hut",
+    "file": "game/assets/character/puppe/quelle/unten/mit_hut.png"
   }
 ]

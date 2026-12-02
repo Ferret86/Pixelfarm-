@@ -105,7 +105,7 @@ class View:
         low = [max((y for y in range(self.H) if self.hut.getpixel((x, y))[3]), default=None) for x in range(self.W)]
         cols = [x for x in range(self.W) if low[x] is not None]
         self.hutkante = [low[x] if low[x] is not None else low[min(cols, key=lambda c: abs(c - x))] for x in range(self.W)]
-        self.koerper = {o: self.body(o) for o in OUTFITS}
+        self.koerper = {o: self.body(o) for o in getattr(self, 'OUTFITS', OUTFITS)}
         d = f'{T}{self.name}/'; os.makedirs(d, exist_ok=True)
         for f, im in self.koepfe.items(): im.save(f'{d}kopf_{f}.png')
         self.hut.save(d + 'hut_stroh.png')
@@ -241,6 +241,57 @@ class UntenRechts(View):
         return c
 
 
+class Unten(View):
+    """Streng frontale Ansicht (Blick zur Kamera). Bewegung aus Gelenken ohne seitlichen Ausschlag:
+    Das vordere Bein rueckt tiefer ins Bild, das hintere hoeher; beim Vorschwingen hebt sich der Fuss."""
+    name = 'unten'; W, H = 88, 96
+    OUTFITS = ('karohemd',)
+    LEG_TOP, SPLIT_X, KNIE_Y, ARM_TOP = 75, 46, 79, 62
+    TIEFE, HEBEN, ARMWEG = 2, 4, 2
+    K = [1, 0, -1, 0, 1, 0, -1, 0]
+
+    def __init__(self): self.src = {n: load(self.name, n) for n in ('mit_hut', 'zopf', 'bob')}
+    def is_head(self, x, y): return y <= 47
+
+    def in_arm(self, x, y):
+        if y < self.ARM_TOP or y > 76: return None
+        if x <= (34 if y <= 64 else 35): return 'l'
+        return 'r' if x >= 55 else None
+
+    def head(self, f):
+        s, b = self.src[f], self.src['bob']
+        return self.cut(s, lambda x, y, p: y <= 47 or (f == 'zopf' and y <= 80 and x >= 48 and not near(p, b.getpixel((x, y)))))
+
+    def hat(self):
+        s, z = self.src['mit_hut'], self.src['zopf']
+        return fill_holes(self.cut(s, lambda x, y, p: y <= 49 and not near(p, z.getpixel((x, y)))), s)
+
+    def body(self, outfit):
+        src = self.src[SRC_OUTFIT[outfit]]
+        torso = self.cut(src, lambda x, y, p: not self.is_head(x, y) and not self.in_arm(x, y) and
+                         (y < self.LEG_TOP or (y == self.LEG_TOP and dark(p))))
+        parts = {'torso': extend_up(torso, 2)}
+        for side in ('l', 'r'):
+            leg = lambda x, y: not self.in_arm(x, y) and y >= self.LEG_TOP and ((x <= self.SPLIT_X) == (side == 'l'))
+            parts['arm_' + side] = extend_up(self.cut(src, lambda x, y, p: self.in_arm(x, y) == side and not (dark(p) and y <= self.ARM_TOP + 1)), 2, skip=1)
+            parts['ober_' + side] = extend_up(self.cut(src, lambda x, y, p: leg(x, y) and y <= self.KNIE_Y + 1), 5, skip=1)
+            parts['unter_' + side] = self.cut(src, lambda x, y, p: leg(x, y) and y >= self.KNIE_Y)
+        return parts
+
+    def frame(self, i, outfit, haar, hut):
+        ps = self.koerper[outfit]; c = self.new(); by = self.K[i]; ph = 2 * math.pi * i / N
+        for side, phase in (('l', ph), ('r', ph + math.pi)):
+            tief = round(self.TIEFE * math.cos(phase))                 # vorn = tiefer im Bild
+            heben = round(self.HEBEN * max(0.0, -math.sin(phase)))     # Fuss hebt sich beim Vorschwingen
+            self.put(c, ps['unter_' + side], 0, tief - heben)
+            self.put(c, ps['ober_' + side], 0, min(tief, 1))
+        for side, phase in (('l', ph + math.pi), ('r', ph)):           # Arme gegengleich zu den Beinen
+            self.put(c, ps['arm_' + side], 0, by + round(self.ARMWEG * math.cos(phase)))
+        self.put(c, ps['torso'], 0, by)
+        self.top(c, i, haar, hut, self.K)
+        return c
+
+
 class Hinten(Frontal):
     name = 'hinten'; W, H = 88, 96
     LEG_TOP, SPLIT_X = 75, 45
@@ -320,9 +371,9 @@ class Seite(View):
         return c
 
 
-def render(path, views, rows, cell=(96, 108), scale=4, ms=100):
-    """rows: Liste von (outfit, haar, hut); Spalten: unten-rechts, rechts, oben, links, unten-links."""
-    V = views; cols = [(V['unten_rechts'], False), (V['seite'], False), (V['hinten'], False), (V['seite'], True), (V['unten_rechts'], True)]
+def render(path, views, rows, cell=(96, 108), scale=3, ms=100):
+    """rows: Liste von (outfit, haar, hut); Spalten: unten, unten-rechts, rechts, oben, links, unten-links."""
+    V = views; cols = [(V['unten'], False), (V['unten_rechts'], False), (V['seite'], False), (V['hinten'], False), (V['seite'], True), (V['unten_rechts'], True)]
     frames = []
     for i in range(N):
         bg = Image.new('RGBA', (cell[0] * len(cols), cell[1] * len(rows)), (104, 158, 80, 255))
@@ -343,11 +394,11 @@ def render(path, views, rows, cell=(96, 108), scale=4, ms=100):
     return frames
 
 
-UntenRechts.FEET, Hinten.FEET, Seite.FEET = 82, 92, 92          # Zeile der Fusssohle im jeweiligen Bild
+Unten.FEET, UntenRechts.FEET, Hinten.FEET, Seite.FEET = 92, 82, 92, 92          # Zeile der Fusssohle im jeweiligen Bild
 
 if __name__ == '__main__':
-    views = {v.name: v.build() for v in (UntenRechts(), Seite(), Hinten())}
-    rows = [('karohemd', 'zopf', True), ('latzhose', 'bob', False), ('latzhose', 'zopf', True), ('karohemd', 'bob', False)]
+    views = {v.name: v.build() for v in (Unten(), UntenRechts(), Seite(), Hinten())}
+    rows = [('karohemd', 'zopf', True), ('karohemd', 'bob', False)]
     fr = render(ROOT + '/docs/vorschau/gliederpuppe-gehen.gif', views, rows[:2])
     chk = os.environ.get('PUPPE_CHECK')
     if chk:

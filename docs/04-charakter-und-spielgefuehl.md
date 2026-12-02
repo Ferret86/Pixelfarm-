@@ -119,7 +119,7 @@ Die Figur besteht aus einzelnen gezeichneten Teilen (Kopf mit Frisur, Hut, Oberk
 
 ![Gliederpuppe: Gehen in vier Richtungen](vorschau/gliederpuppe-gehen.gif)
 
-Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Latzhose und Bob), jeweils unten-rechts, rechts, oben, links und unten-links (die linken Richtungen gespiegelt). Geh-Zyklus mit 8 Bildern. Die Vorschau stammt aus dem Skript, noch nicht aus Godot.
+Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Karohemd und Bob), jeweils unten, unten-rechts, rechts, oben, links und unten-links (die linken Richtungen gespiegelt). Geh-Zyklus mit 8 Bildern. Die Vorschau stammt aus dem Skript, noch nicht aus Godot.
 
 - Quellbilder je Ansicht: `game/assets/character/puppe/quelle/`
 - Einzelteile je Ansicht: `game/assets/character/puppe/teile/`
@@ -160,6 +160,8 @@ Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Latzhose und Bob), j
 | Oben | vorhanden | nichts, sofern sie gerade genug steht |
 
 **Schritt 1 ist umgesetzt** (ohne Credits): Die Diagonale unten-rechts läuft über Gelenke an Hüfte, Knie und Schulter, ohne Spiegelung der Beine. Der Fehler an den Stiefelspitzen (ein Zacken aus dem Auffüllen verdeckter Stellen) ist behoben. Die Vorschau oben zeigt: unten-rechts, rechts, oben, links, unten-links. Die Rückansicht nutzt noch die gezeichneten Schrittstellungen.
+
+**Schritt 2 ist umgesetzt** (36 Credits): Die streng frontale Ansicht „unten“ gibt es mit Bob, Zopf und Hut im Karohemd. Sie läuft über Gelenke ohne seitlichen Ausschlag: Das vordere Bein rückt tiefer ins Bild, das hintere höher, beim Vorschwingen hebt sich der Fuß. Rückmeldung zur Diagonale: Sie wirkt wie Seitwärtslaufen und muss noch überarbeitet werden.
 
 **Schritte und Kosten**
 
