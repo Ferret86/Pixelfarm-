@@ -1,12 +1,13 @@
 extends Node2D
 ## Effekt-Demo: Wiese mit Wolkenschatten, Teich mit Spiegelung, Gras im Wind, Bluetenblaetter,
-## Tag-Nacht-Verlauf mit Laterne und Gluehwuermchen, Regen mit Pfuetzen. Alle Platzhalter-Grafiken
-## entstehen im Code. Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller, R = Regen.
+## Tag-Nacht-Verlauf mit Laterne und Gluehwuermchen, Regen mit Pfuetzen. Pflanzen und Gegenstaende
+## sind gemalte Grafiken aus assets/welt/, Wiese und Wasser entstehen im Shader. Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller, R = Regen.
 
 const Player := preload("res://scripts/player.gd")
 const TAGESLAENGE := 90.0                      # Sekunden fuer einen vollen Tag in der Demo
 const TEICH_POS := Vector2(40, 30)
 const TEICH_GROESSE := Vector2(240, 130)
+const WELT := "res://assets/welt/"
 
 var player: CharacterBody2D
 var tageszeit := 0.30                          # 0 = Mitternacht, 0.5 = Mittag
@@ -28,6 +29,8 @@ var _modulate: CanvasModulate
 var _licht: PointLight2D
 var _gluehen: CPUParticles2D
 var _halme: Array[Sprite2D] = []
+var _seerosen_liste: Array[Sprite2D] = []
+var _schaum: ColorRect
 
 
 func _ready() -> void:
@@ -38,7 +41,17 @@ func _ready() -> void:
 	add_child(_welt)
 	_pflanzen()
 	_laterne(Vector2(-20, 20))
-	_objekt("res://assets/welt/kirschbaum.png", Vector2(-150, 8), 6.0)
+	_objekt(WELT + "kirschbaum.png", Vector2(-150, 8), 6.0, 0.35)
+	_objekt(WELT + "holunder.png", Vector2(-236, -52), 9.0, 0.4)
+	_objekt(WELT + "holunder.png", Vector2(332, -26), 9.0, 0.4)
+	_objekt(WELT + "findling.png", Vector2(44, 128), 12.0)
+	_objekt(WELT + "feldsteine.png", Vector2(292, 96), 8.0)
+	_objekt(WELT + "feldsteine.png", Vector2(-190, 110), 8.0)
+	for i in 3:
+		_objekt(WELT + "zaun.png", Vector2(-64 + i * 60, -64), 0.0)
+	_objekt(WELT + "kiste.png", Vector2(-104, -58), 9.0)
+	_seerosen(Vector2(150, 118))
+	_seerosen(Vector2(226, 74))
 	player = Player.new()
 	player.position = Vector2(-60, 10)
 	_welt.add_child(player)
@@ -73,6 +86,8 @@ func _process(delta: float) -> void:
 		for i in quellen.size():
 			sp.sprites[i].texture = quellen[i].texture
 			sp.sprites[i].frame_coords = quellen[i].frame_coords
+	for i in _seerosen_liste.size():                               # Seerosen wippen sanft auf dem Wasser
+		_seerosen_liste[i].offset.y = roundf(sin(Time.get_ticks_msec() / 700.0 + i * 2.0))
 	# Halme biegen sich weg, wenn die Figur hindurchlaeuft
 	for h in _halme:
 		var d: Vector2 = h.global_position - player.global_position
@@ -238,6 +253,7 @@ func _teich() -> void:
 	schaum.material.set_shader_parameter("groesse", TEICH_GROESSE)
 	schaum.material.set_shader_parameter("modus", 2)
 	add_child(schaum)
+	_schaum = schaum
 	# Die Figur soll nicht ins Wasser laufen
 	var body := StaticBody2D.new()
 	var poly := CollisionPolygon2D.new()
@@ -273,55 +289,45 @@ func _spiegelbild(flaeche: ColorRect) -> void:
 
 
 func _pflanzen() -> void:
+	# Heimische Wiesenpflanzen, zufaellig verteilt; Grasbueschel sind am haeufigsten.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var wind := _shader("res://shaders/wind.gdshader")
-	var gras := [_gras_textur(rng, 0), _gras_textur(rng, 1), _gras_textur(rng, 2)]
-	var blumen := [_blume_textur(Color8(246, 214, 86)), _blume_textur(Color8(236, 120, 150)), _blume_textur(Color8(240, 240, 250))]
+	var arten := [["gras_buschel", 5.0], ["gras_hoch", 1.6], ["klee", 1.2], ["gaensebluemchen", 1.2], ["loewenzahn", 0.9], ["mohn", 0.7]]
+	var texturen: Array[Texture2D] = []
+	var gewichte := PackedFloat32Array()
+	for a in arten:
+		texturen.append(load(WELT + a[0] + ".png"))
+		gewichte.append(a[1])
 	var mitte := TEICH_POS + TEICH_GROESSE / 2.0
-	for i in 420:
-		var p := Vector2(rng.randf_range(-420, 520), rng.randf_range(-260, 330))
-		var e := (p - mitte) / (TEICH_GROESSE / 2.0 + Vector2(10, 10))
+	for i in 230:
+		var p := Vector2(rng.randf_range(-430, 530), rng.randf_range(-270, 340))
+		var e := (p - Vector2(0, 8) - mitte) / (TEICH_GROESSE / 2.0 + Vector2(22, 20))
 		if e.length() < 1.0:
 			continue                                               # nichts im Teich
 		var s := Sprite2D.new()
-		s.texture = blumen[rng.randi() % 3] if rng.randf() < 0.16 else gras[rng.randi() % 3]
+		s.texture = texturen[rng.rand_weighted(gewichte)]
 		s.centered = false
 		s.offset = Vector2(-s.texture.get_width() / 2.0, -s.texture.get_height())
 		s.position = p.round()
+		s.flip_h = rng.randf() < 0.5
 		s.material = wind
 		_welt.add_child(s)
 		_halme.append(s)
 
 
-func _gras_textur(rng: RandomNumberGenerator, art: int) -> ImageTexture:
-	var img := Image.create(12, 11, false, Image.FORMAT_RGBA8)
-	var farben := [Color8(58, 112, 52), Color8(78, 140, 62), Color8(110, 172, 78)]
-	for x in range(1, 11):
-		if rng.randf() < 0.3:
-			continue
-		var h := rng.randi_range(3, 7 + art * 2)
-		for y in h:
-			var f: Color = farben[2] if y >= h - 2 else (farben[1] if y >= 2 else farben[0])
-			img.set_pixel(clampi(x + (1 if y > h - 3 and x % 3 == 0 else 0), 0, 11), 10 - y, f)
-	return ImageTexture.create_from_image(img)
-
-
-func _blume_textur(farbe: Color) -> ImageTexture:
-	var img := Image.create(7, 12, false, Image.FORMAT_RGBA8)
-	for y in range(4, 12):
-		img.set_pixel(3, y, Color8(70, 130, 58))
-	img.set_pixel(4, 8, Color8(96, 160, 70))
-	img.set_pixel(2, 9, Color8(96, 160, 70))
-	for p in [Vector2i(3, 0), Vector2i(2, 1), Vector2i(4, 1), Vector2i(1, 2), Vector2i(5, 2), Vector2i(2, 3), Vector2i(4, 3), Vector2i(3, 4), Vector2i(3, 1), Vector2i(2, 2), Vector2i(4, 2), Vector2i(3, 3)]:
-		img.set_pixelv(p, farbe)
-	img.set_pixel(3, 2, Color8(250, 180, 60))
-	return ImageTexture.create_from_image(img)
+func _seerosen(pos: Vector2) -> void:
+	var s := Sprite2D.new()
+	s.texture = load(WELT + "seerosen.png")
+	s.position = pos
+	add_child(s)
+	move_child(s, _schaum.get_index() + 1)                         # auf dem Wasser, unter Figur und Pflanzen
+	_seerosen_liste.append(s)
 
 
 ## Stellt eine gemalte Grafik in die Welt: Ursprung unten in der Mitte, damit Figur und Objekt
 ## sich richtig ueberdecken; radius > 0 legt ein rundes Hindernis an den Fuss (z. B. Baumstamm).
-func _objekt(pfad: String, pos: Vector2, radius := 0.0) -> Sprite2D:
+func _objekt(pfad: String, pos: Vector2, radius := 0.0, wind := 0.0) -> Sprite2D:
 	var tex: Texture2D = load(pfad)
 	var s := Sprite2D.new()
 	s.texture = tex
@@ -329,6 +335,9 @@ func _objekt(pfad: String, pos: Vector2, radius := 0.0) -> Sprite2D:
 	var inhalt := tex.get_image().get_used_rect()               # leeren Rand der Grafik ignorieren
 	s.offset = Vector2(-(inhalt.position.x + inhalt.size.x / 2.0), -float(inhalt.end.y))
 	s.position = pos
+	if wind > 0.0:
+		s.material = _shader("res://shaders/wind.gdshader")
+		s.material.set_shader_parameter("staerke", wind)
 	_welt.add_child(s)
 	if radius > 0.0:
 		var body := StaticBody2D.new()
@@ -343,22 +352,7 @@ func _objekt(pfad: String, pos: Vector2, radius := 0.0) -> Sprite2D:
 
 
 func _laterne(pos: Vector2) -> void:
-	var img := Image.create(9, 30, false, Image.FORMAT_RGBA8)
-	for y in range(9, 30):
-		img.set_pixel(4, y, Color8(74, 52, 38))
-		img.set_pixel(3, y, Color8(52, 36, 28))
-	for y in range(1, 9):
-		for x in range(1, 8):
-			var rand := x == 1 or x == 7 or y == 1 or y == 8
-			img.set_pixel(x, y, Color8(40, 30, 26) if rand else Color8(255, 226, 140))
-	for x in range(0, 9):
-		img.set_pixel(x, 0, Color8(40, 30, 26))
-	var s := Sprite2D.new()
-	s.texture = ImageTexture.create_from_image(img)
-	s.centered = false
-	s.offset = Vector2(-4, -30)
-	s.position = pos
-	_welt.add_child(s)
+	_objekt(WELT + "laterne.png", pos, 3.0)
 	var g := GradientTexture2D.new()
 	g.width = 220
 	g.height = 220
@@ -371,7 +365,7 @@ func _laterne(pos: Vector2) -> void:
 	_licht = PointLight2D.new()
 	_licht.texture = g
 	_licht.color = Color(1.0, 0.82, 0.52)
-	_licht.position = pos + Vector2(0, -22)
+	_licht.position = pos + Vector2(7, -40)                          # an der Lampe, nicht am Pfosten
 	_licht.energy = 0.0
 	add_child(_licht)
 

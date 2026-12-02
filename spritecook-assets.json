@@ -268,5 +268,83 @@
     "sha12": "5047b926c74e",
     "label": "Welt: Kirschbaum",
     "file": "game/assets/welt/kirschbaum.png"
+  },
+  {
+    "asset_id": "2c39ee73-5846-4aaa-8924-d62e5f03fcea",
+    "sha12": "58a549a8abc1",
+    "label": "Welt: gras_buschel",
+    "file": "game/assets/welt/gras_buschel.png"
+  },
+  {
+    "asset_id": "2a299310-e12a-4a89-ada5-27832880e304",
+    "sha12": "e73c1aff2303",
+    "label": "Welt: gras_hoch",
+    "file": "game/assets/welt/gras_hoch.png"
+  },
+  {
+    "asset_id": "2bf904e6-7c28-4a13-a26c-2937064abf8d",
+    "sha12": "abd1641d5aa8",
+    "label": "Welt: klee",
+    "file": "game/assets/welt/klee.png"
+  },
+  {
+    "asset_id": "f28d0066-3f67-4d6d-a1ef-b38dc3c5de7a",
+    "sha12": "eaef14185c00",
+    "label": "Welt: gaensebluemchen",
+    "file": "game/assets/welt/gaensebluemchen.png"
+  },
+  {
+    "asset_id": "a059be5b-8b30-4157-80bc-7a60d3367d4e",
+    "sha12": "4d41bb7f27c7",
+    "label": "Welt: loewenzahn",
+    "file": "game/assets/welt/loewenzahn.png"
+  },
+  {
+    "asset_id": "4736b86b-3029-4e41-83c8-fcc1c1a7b799",
+    "sha12": "838d5565c039",
+    "label": "Welt: mohn",
+    "file": "game/assets/welt/mohn.png"
+  },
+  {
+    "asset_id": "a76e61a1-22d8-4d51-ac3a-04bafe2c890c",
+    "sha12": "44bd0345c675",
+    "label": "Welt: laterne",
+    "file": "game/assets/welt/laterne.png"
+  },
+  {
+    "asset_id": "8d0a9c2e-5d36-40ec-b6aa-c0f6ae8aa7b9",
+    "sha12": "304d5dacf9d0",
+    "label": "Welt: feldsteine",
+    "file": "game/assets/welt/feldsteine.png"
+  },
+  {
+    "asset_id": "f25a3ab1-ea94-44f9-822a-ea5cd36fa411",
+    "sha12": "7a43c9ed39d6",
+    "label": "Welt: findling",
+    "file": "game/assets/welt/findling.png"
+  },
+  {
+    "asset_id": "62c163b4-f2e4-456d-8ac5-6ba6bd4c1caf",
+    "sha12": "8ca3981f9101",
+    "label": "Welt: holunder",
+    "file": "game/assets/welt/holunder.png"
+  },
+  {
+    "asset_id": "11a9905c-2427-4d07-b55d-241b0a74b685",
+    "sha12": "2f6b1059d1ad",
+    "label": "Welt: seerosen",
+    "file": "game/assets/welt/seerosen.png"
+  },
+  {
+    "asset_id": "dd505e24-bf20-455b-9786-e2f74d6a091d",
+    "sha12": "750550f90004",
+    "label": "Welt: zaun",
+    "file": "game/assets/welt/zaun.png"
+  },
+  {
+    "asset_id": "40b9135f-50fd-4339-823f-b6547ca17e25",
+    "sha12": "ce4c14cf1048",
+    "label": "Welt: kiste",
+    "file": "game/assets/welt/kiste.png"
   }
 ]

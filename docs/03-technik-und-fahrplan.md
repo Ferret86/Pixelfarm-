@@ -82,11 +82,15 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 | Glühwürmchen | erscheinen nachts am Teich |
 | Schatten und Kamera | weicher Schatten unter der Figur, sanft nachziehende Kamera |
 
-Gras, Blumen, Laterne, Wiese und Teich sind dabei Platzhalter, die im Code erzeugt werden. Die Effekte bleiben, die Platzhalter werden später durch gemalte SpriteCook-Grafiken ersetzt.
+### Gemalte Grafiken der Umgebung
 
-**Erste gemalte Grafik:** ein Kirschbaum (`game/assets/welt/kirschbaum.png`), erzeugt mit demselben SpriteCook-Modell wie die Spielfigur (`pixel-engine-image-v1`, zeichnet exakt in Zielgröße bis 128 Pixel, 6 Credits pro Bild). Der Pixel-Stil passt zur Figur; dieses Modell ist deshalb der Standard für Umgebungsgrafiken.
+![Testszene in Godot](vorschau/godot-test.png)
 
-![Kirschbaum in Godot](vorschau/godot-kirschbaum.png)
+Pflanzen und Gegenstände liegen in `game/assets/welt/` und stammen aus demselben SpriteCook-Modell wie die Spielfigur (`pixel-engine-image-v1`). Es zeichnet exakt in Zielgröße bis 128 Pixel und kostet 6 Credits pro Bild; der Pixel-Stil passt zur Figur. Dieses Modell ist der Standard für Umgebungsgrafiken.
+
+- **Pflanzenwelt:** vorerst heimische Arten wie in Mitteleuropa – Wiesengräser, Klee, Gänseblümchen, Löwenzahn, Klatschmohn, Holunder, Seerosen. Der Kirschbaum bleibt ein Einzelstück; als weitere Bäume sind Apfelbaum, Eiche und Birke vorgesehen.
+- **Gegenstände:** Laterne, Feldsteine, Findling, Weidezaun, Holzkiste.
+- **Weiterhin aus dem Shader:** Wiese und Wasser, weil die Effekte darauf aufbauen. Ein gemaltes Kachelset für Acker und Wege folgt mit dem Farmen.
 
 **Noch nicht umgesetzt:** Schnee, Nebel, Gewitter, Lichtstrahlen, Spiegelung von Gegenständen, Fußspuren und Staub, Normal Maps.
 
