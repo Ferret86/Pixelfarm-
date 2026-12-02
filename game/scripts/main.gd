@@ -123,6 +123,7 @@ func _wetter(delta: float) -> void:
 		if sp.flaeche != _wasser:
 			for s: Sprite2D in sp.sprites:
 				s.material.set_shader_parameter("staerke", pf_staerke)
+				s.material.set_shader_parameter("fuelle", smoothstep(0.15, 0.9, naesse))
 
 
 func _pfuetzen_anlegen() -> void:
@@ -261,6 +262,10 @@ func _spiegelbild(flaeche: ColorRect) -> void:
 		s.vframes = quelle.vframes
 		s.position = quelle.position + Vector2(0, 4)
 		s.material = _shader("res://shaders/spiegelung.gdshader")
+		s.material.set_shader_parameter("fl_pos", flaeche.global_position)
+		s.material.set_shader_parameter("fl_groesse", flaeche.size)
+		s.material.set_shader_parameter("form", 0 if flaeche == _wasser else 1)
+		s.material.set_shader_parameter("keim", flaeche.material.get_shader_parameter("keim") if flaeche != _wasser else 0.0)
 		knoten.add_child(s)
 		sprites.append(s)
 	_spiegel.append({"flaeche": flaeche, "knoten": knoten, "sprites": sprites})
