@@ -6,14 +6,14 @@ func _initialize() -> void:
 	await process_frame
 	var out = OS.get_environment("SHOT_DIR")
 	main.tageszeit = 0.45
-	main.player.position = Vector2(-330, 200)
+	main.player.position = Vector2(-300, 200)
 	var n = 0
-	for f in 96:
-		if f < 8: main.player.auto_dir = Vector2(1, 0)
-		elif f < 36:
+	for f in 110:
+		if f < 6: main.player.auto_dir = Vector2(1, 0)
+		elif f < 40:
 			main.maeht = true; main.player.auto_dir = Vector2(1, 0)
-		elif f < 56: main.player.auto_dir = Vector2(0, 1)
-		elif f < 70: main.player.auto_dir = Vector2.ZERO
+		elif f < 66: main.player.auto_dir = Vector2(0, 1)
+		elif f < 84: main.player.auto_dir = Vector2.ZERO
 		else: main.player.auto_dir = Vector2(-1, -1).normalized()
 		for i in 4: await physics_frame
 		await RenderingServer.frame_post_draw

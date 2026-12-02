@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://citu6wbyg01tt"
-path="res://.godot/imported/werkzeug_sense.png-9d68a956412950902747e5ec68316970.ctex"
+uid="uid://ccaw1d2ab61b5"
+path="res://.godot/imported/werkzeug_sense_hinten.png-968e70ac7ff025a73695263116841c4e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/character/puppe/sheets/werkzeug_sense.png"
-dest_files=["res://.godot/imported/werkzeug_sense.png-9d68a956412950902747e5ec68316970.ctex"]
+source_file="res://assets/character/puppe/sheets/werkzeug_sense_hinten.png"
+dest_files=["res://.godot/imported/werkzeug_sense_hinten.png-968e70ac7ff025a73695263116841c4e.ctex"]
 
 [params]
 

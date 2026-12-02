@@ -1,33 +1,27 @@
 extends CharacterBody2D
-## Spielfigur als Gliederpuppe aus Ebenen: Koerper (Outfit), Werkzeug, Haende, Kopf (Frisur, optional
-## mit Hut). Alle Ebenen nutzen Spritesheets mit gleichem Raster, erzeugt von tools/puppe_test.py:
+## Spielfigur als Gliederpuppe aus Ebenen, von unten nach oben: Werkzeug hinten, Haende hinten,
+## Koerper (Outfit), Werkzeug vorn, Haende vorn, Kopf (Frisur, optional mit Hut).
+## Alle Ebenen nutzen Spritesheets mit gleichem Raster, erzeugt von tools/puppe_test.py:
 ## Zeilen = 8 Richtungen, Spalte 0 = Ruhepose, danach je 8 Spalten: Gehen, Maehen im Gehen,
-## Maehen im Stand. Die Haende liegen ueber dem Werkzeugstiel; schaut die Figur von der Kamera weg,
-## liegen Werkzeug und Haende unter dem Koerper.
+## Maehen im Stand. Was hinter und was vor dem Koerper liegt, steckt bereits in den Ebenen.
 
-signal schnitt(wo: Vector2)       ## ein Sensenschwung geht durch: an dieser Stelle wird gemaeht
+signal schnitt(wo: Vector2)       ## das Sensenblatt schneidet gerade an dieser Stelle
 
 const SHEETS := "res://assets/character/puppe/sheets/"
-const CELL := Vector2i(128, 128)
-const FEET_Y := 100            # Zeile der Fusssohle innerhalb einer Zelle
+const CELL := Vector2i(176, 144)
+const FEET_Y := 104            # Zeile der Fusssohle innerhalb einer Zelle
 const WALK_FRAMES := 8
 const SPEED := 70.0            # Pixel pro Sekunde
-const MAEH_SPEED := 26.0       # beim Maehen geht die Figur langsam
+const MAEH_SPEED := 16.0       # beim Maehen rueckt die Figur nur langsam vor
 const ANIM_FPS := 10.0
+const MAEH_FPS := 8.0          # ein Schwung dauert eine Sekunde
 const SPALTE_GEHEN := 1
 const SPALTE_MAEHEN_GEHEN := 9
 const SPALTE_MAEHEN_STAND := 17
 const SPALTEN := 25
-const ZEILEN_VON_HINTEN := [3, 4, 5]     # oben-rechts, oben, oben-links
-const ZEILEN_GESPIEGELT := [1, 3, 6]     # diese Richtungen sind gespiegelte Zeichnungen
-const SENSE_RADIUS := 23.0               # wie in tools/puppe_test.py
-const SENSE_WINKEL := 62.0
-const BODEN := 0.55
 
 # Eingabewinkel (rechts = 0, im Uhrzeigersinn in 45-Grad-Schritten) -> Zeile im Spritesheet
 const ROW_FOR_OCTANT := [2, 1, 0, 7, 6, 5, 4, 3]
-# Blickrichtung je Zeile im Spritesheet, in Grad im Uhrzeigersinn von oben
-const WINKEL_FOR_ROW := [180.0, 135.0, 90.0, 45.0, 0.0, 315.0, 270.0, 225.0]
 
 var outfit := "karohemd"
 var frisur := "zopf"
@@ -41,17 +35,27 @@ var _moving := false
 var auto_dir := Vector2.ZERO
 var auto_maehen := false       # nur fuer automatische Tests; im Spiel: Leertaste halten
 var maeht := false
-var _tool: Sprite2D
-var _hands: Sprite2D
+var _tool_hinten: Sprite2D
+var _hands_hinten: Sprite2D
+var _tool_vorn: Sprite2D
+var _hands_vorn: Sprite2D
 var _bild_alt := -1
+var _sense: Dictionary         # aus data/sense.json: Lage des Blatts je Richtung und Bild
 
 
 func _ready() -> void:
+	_tool_hinten = _make_layer()
+	_hands_hinten = _make_layer()
 	_body = _make_layer()
-	_tool = _make_layer()
-	_hands = _make_layer()
+	_tool_vorn = _make_layer()
+	_hands_vorn = _make_layer()
 	_head = _make_layer()
-	_tool.texture = load(SHEETS + "werkzeug_sense.png")
+	_tool_hinten.texture = load(SHEETS + "werkzeug_sense_hinten.png")
+	_tool_vorn.texture = load(SHEETS + "werkzeug_sense_vorn.png")
+	# vor dem Koerper liegt die Sense ueber dem hohen Gras, damit man das Blatt sieht
+	_tool_vorn.z_index = 1
+	_hands_vorn.z_index = 1
+	_sense = JSON.parse_string(FileAccess.get_file_as_string("res://data/sense.json"))
 	apply_look()
 	var shape := CollisionShape2D.new()
 	var kreis := CircleShape2D.new()
@@ -85,7 +89,8 @@ func _make_layer() -> Sprite2D:
 ## Tauscht die Texturen der Ebenen passend zu Outfit, Frisur und Hut.
 func apply_look() -> void:
 	_body.texture = load(SHEETS + "koerper_%s.png" % outfit)
-	_hands.texture = load(SHEETS + "haende_%s.png" % outfit)
+	_hands_hinten.texture = load(SHEETS + "haende_%s_hinten.png" % outfit)
+	_hands_vorn.texture = load(SHEETS + "haende_%s_vorn.png" % outfit)
 	_head.texture = load(SHEETS + "kopf_%s%s.png" % [frisur, "_strohhut" if hut else ""])
 	_update_frame()
 
@@ -115,41 +120,20 @@ func _physics_process(delta: float) -> void:
 
 func _update_frame() -> void:
 	var col := 0                                         # Spalte 0 = Ruhepose
-	var bild := int(_anim_time * ANIM_FPS) % WALK_FRAMES
 	if maeht:
+		var bild := int(_anim_time * MAEH_FPS) % WALK_FRAMES
 		col = (SPALTE_MAEHEN_GEHEN if _moving else SPALTE_MAEHEN_STAND) + bild
-		if bild != _bild_alt:                              # gemaeht wird dort, wo das Blatt gerade ist
-			schnitt.emit(global_position + _blatt_versatz(bild))
+		# geschnitten wird nur im Schwung von rechts nach links, genau dort, wo das Blatt liegt
+		if bild != _bild_alt and _sense.schneidet[bild]:
+			var b: Array = _sense.blatt[_row][bild]
+			schnitt.emit(global_position + Vector2(b[0], b[1]))
 		_bild_alt = bild
 	elif _moving:
-		col = SPALTE_GEHEN + bild
-	for layer in [_body, _tool, _hands, _head]:
+		col = SPALTE_GEHEN + int(_anim_time * ANIM_FPS) % WALK_FRAMES
+	for layer: Sprite2D in [_tool_hinten, _hands_hinten, _body, _tool_vorn, _hands_vorn, _head]:
 		layer.frame_coords = Vector2i(col, _row)
-	_tool.visible = maeht
-	_hands.visible = maeht
-	# von hinten gesehen liegen Werkzeug und Haende unter dem Koerper, sonst darueber
-	var unter := _row in ZEILEN_VON_HINTEN
-	move_child(_body, 2 if unter else 0)
-	move_child(_head, 3)
-	# von vorn und von der Seite liegt die Sense ueber dem hohen Gras, damit man das Blatt sieht
-	_tool.z_index = 0 if unter else 1
-	_hands.z_index = 0 if unter else 1
-
-
-## Lage des Sensenblatts am Boden relativ zu den Fuessen - dieselbe Rechnung wie in
-## tools/puppe_test.py (maeh_geometrie), damit Spiel und Grafik uebereinstimmen.
-func _blatt_versatz(bild: int) -> Vector2:
-	var gespiegelt := _row in ZEILEN_GESPIEGELT
-	var vor := Vector2.UP.rotated(deg_to_rad(WINKEL_FOR_ROW[_row]))
-	if gespiegelt:
-		vor.x = -vor.x
-	var links := Vector2(vor.y, -vor.x)
-	var th := deg_to_rad(-SENSE_WINKEL * sin(TAU * bild / WALK_FRAMES))
-	var v := (vor * cos(th) + links * sin(th)) * SENSE_RADIUS
-	v.y = v.y * BODEN + 2.0
-	if gespiegelt:
-		v.x = -v.x
-	return v
+	for layer: Sprite2D in [_tool_hinten, _hands_hinten, _tool_vorn, _hands_vorn]:
+		layer.visible = maeht
 
 
 func _key(k: Key) -> float:

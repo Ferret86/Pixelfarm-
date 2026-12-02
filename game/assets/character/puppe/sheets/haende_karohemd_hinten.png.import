@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d31jduta4tsbw"
-path="res://.godot/imported/haende_karohemd.png-c3e1816e1e27285187206e70bd45cc8c.ctex"
+uid="uid://dndi845y8hklh"
+path="res://.godot/imported/haende_karohemd_hinten.png-fdb92ca0bd8feffccbaab5e32bd30eb7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/character/puppe/sheets/haende_karohemd.png"
-dest_files=["res://.godot/imported/haende_karohemd.png-c3e1816e1e27285187206e70bd45cc8c.ctex"]
+source_file="res://assets/character/puppe/sheets/haende_karohemd_hinten.png"
+dest_files=["res://.godot/imported/haende_karohemd_hinten.png-fdb92ca0bd8feffccbaab5e32bd30eb7.ctex"]
 
 [params]
 

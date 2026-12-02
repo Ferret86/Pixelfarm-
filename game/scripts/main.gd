@@ -10,7 +10,7 @@ const TEICH_POS := Vector2(40, 30)
 const TEICH_GROESSE := Vector2(240, 130)
 const WELT := "res://assets/welt/"
 const MAEH_ZELLE := 32.0
-const MAEH_RADIUS := 21.0                       # rund um das Sensenblatt
+const MAEH_RADIUS := 22.0                       # rund um das Sensenblatt
 const BUESCHEL_PRO_HEU := 12                  # so viele gemaehte Bueschel ergeben ein Heu
 const PFUETZEN := [[Vector2(-125, 78), Vector2(72, 34)], [Vector2(-30, 96), Vector2(46, 22)],
 	[Vector2(-210, 20), Vector2(54, 26)], [Vector2(120, -70), Vector2(64, 30)], [Vector2(300, 60), Vector2(58, 28)]]
