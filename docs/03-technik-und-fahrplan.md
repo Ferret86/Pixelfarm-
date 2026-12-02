@@ -74,7 +74,7 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 | Pfützen | wachsen bei Regen von der Mitte aus, zeigen Tropfenringe und spiegeln die Figur; trocknen danach langsam |
 | Nasser Boden | Wiese wird bei Regen dunkler und satter |
 | Wasser | Tiefenverlauf, wandernde Wellen, Glitzern, atmender Uferschaum |
-| Verwilderte Wiese im Wind | sehr dicht stehende, hohe Grasbüschel mit kleinen Lichtungen; Böen laufen als Welle über die Wiese |
+| Verwilderte Wiese im Wind | dicht stehende Grasbüschel mit kleinen Lichtungen. Der Shader zieht die Grasfarben auf vier nahe Grüntöne zusammen (keine fast schwarzen Konturen, keine grellen Glanzlichter), damit die Fläche ruhig wirkt; Blumen behalten ihre gemalten Farben und stehen in Gruppen einer Art. Die Wiese steht überwiegend still, nur wo eine Böe durchzieht, neigen sich die Halme. Gemähter Rasen ist heller als hohes Gras |
 | Mähen mit der Sense | Leertaste halten: Die Figur schwingt die Sense im Stand oder langsam gehend; jeder Schwung mäht einen Bogen vor ihr zu kurzem Rasen, Halme fliegen auf, das Schnittgut wird als Heu gezählt |
 | Umgraben mit dem Spaten | Leertaste halten: Die Figur setzt den Spaten an, tritt ihn ein, hebelt und wendet die Scholle; das Feld vor ihr wird zu Erde mit groben Schollen und unregelmäßiger Kante. Geht nur auf gemähter Fläche. Dabei fallen Soden, Steine und Würmer an |
 | Säen | Die Figur streut Saat auf das Feld vor sich; drei Möhren pro Feld |
@@ -94,6 +94,14 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 ![Testszene in Godot](vorschau/godot-test.png)
 
 ![Mähen mit der Sense](vorschau/godot-gras.gif)
+
+Die Wiese wurde nachträglich beruhigt (oben vorher, unten nachher; die Mäh-Aufnahme darüber zeigt noch den alten Stand):
+
+![Wiese vorher und nachher](vorschau/godot-wiese-vergleich.png)
+
+![Ruhige Wiese in Bewegung](vorschau/godot-wiese-ruhig.gif)
+
+![Gemähte Stelle in der ruhigen Wiese](vorschau/godot-wiese-maehen.png)
 
 ![Beet umgraben](vorschau/godot-beet.gif)
 

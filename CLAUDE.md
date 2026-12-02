@@ -22,6 +22,7 @@ Gliederpuppe aus Ebenen (Werkzeug hinten, Hände hinten, Körper, Werkzeug vorn,
 - **Pflanzenwelt:** vorerst heimische Arten wie in Mitteleuropa.
 - **Realismus:** Bewegungen sollen stimmen (z. B. echter Sensenschwung, Hände am Stiel). Bei Unsicherheit nachschlagen statt raten.
 - **Ehrlich berichten:** Ergebnisse immer als Bild oder Aufnahme zeigen und offen sagen, was noch nicht gut ist.
+- **Ruhiges Bild:** Flächen wie die Wiese dürfen nicht flimmern – wenig Kontrast in der Masse, Bewegung nur stellenweise (Böen), Blumen in Gruppen. Stellgrößen: `GRAS_RUHE` in `main.gd`, Farbtöne und Böen in `shaders/wind.gdshader`; Prüfaufnahme mit `tools/godot_wiese_aufnahme.gd`.
 - Fehler nicht mit Zusatzkosten überdecken; der Nutzer achtet auf Details wie Spiegelungen, Haare unter dem Hut und Blickrichtung.
 
 ## Stand

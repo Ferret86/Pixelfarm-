@@ -18,7 +18,8 @@ const FELD := 32                               # Kantenlaenge eines Bodenfeldes
 const BEET_URSPRUNG := Vector2i(-14, -9)       # linkes oberes Feld der Beetkarte
 const BEET_GROESSE := Vector2i(31, 20)         # Felder
 const MAEH_RADIUS := 22.0                       # rund um das Sensenblatt
-const BUESCHEL_PRO_HEU := 12                  # so viele gemaehte Bueschel ergeben ein Heu
+const BUESCHEL_PRO_HEU := 8                   # so viele gemaehte Bueschel ergeben ein Heu
+const GRAS_RUHE := 0.85                        # wie stark die Grasfarben beruhigt werden (0 = gemalt, 1 = ganz ruhig)
 const PFUETZEN := [[Vector2(-125, 78), Vector2(72, 34)], [Vector2(-30, 96), Vector2(46, 22)],
 	[Vector2(-210, 20), Vector2(54, 26)], [Vector2(120, -70), Vector2(64, 30)], [Vector2(300, 60), Vector2(58, 28)]]
 
@@ -41,7 +42,9 @@ var _regen_spritzer: CPUParticles2D
 var _modulate: CanvasModulate
 var _licht: PointLight2D
 var _gluehen: CPUParticles2D
-var _wind_material: ShaderMaterial
+var _wind_material: ShaderMaterial                # Blumen: Farben unveraendert
+var _gras_material: ShaderMaterial                # Gras: beruhigte Farben
+var _rasen_material: ShaderMaterial               # gemaehter Rasen: heller, damit Bahnen sichtbar bleiben
 var _bewegung := 0.0
 var _gras_raster := {}                           # Rasterzelle -> Grasbueschel, fuer schnelles Maehen
 var _gras_kurz: Texture2D
@@ -148,9 +151,10 @@ func _process(delta: float) -> void:
 	_beet_rect.material.set_shader_parameter("naesse", naesse)
 	_schnitt.emitting = _schnitt_zeit > 0.0
 	# Gras reagiert im Shader auf die Figur: Position und Bewegung einmal pro Bild uebergeben
-	_wind_material.set_shader_parameter("spieler", player.global_position)
 	_bewegung = lerpf(_bewegung, 1.0 if player.velocity.length() > 5.0 else 0.0, 8.0 * delta)
-	_wind_material.set_shader_parameter("bewegung", _bewegung)
+	for m in [_wind_material, _gras_material, _rasen_material]:
+		m.set_shader_parameter("spieler", player.global_position)
+		m.set_shader_parameter("bewegung", _bewegung)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -351,46 +355,63 @@ func _spiegelbild(flaeche: ColorRect) -> void:
 
 func _pflanzen() -> void:
 	# Dichte Wiese aus heimischen Pflanzen. Grasbueschel stehen auf einem leicht verwackelten Raster;
-	# ein Rauschen sorgt fuer dichte Stellen und lichtere Flecken. Dazwischen hohe Graeser und Blumen.
+	# ein Rauschen sorgt fuer dichte Stellen und lichtere Flecken. Blumen stehen in Gruppen einer Art,
+	# damit das Auge Ruhepunkte findet statt ueberall verstreuter Farbtupfer.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	_wind_material = _shader("res://shaders/wind.gdshader")
+	_gras_material = _shader("res://shaders/wind.gdshader")
+	_gras_material.set_shader_parameter("ruhe", GRAS_RUHE)
+	_rasen_material = _shader("res://shaders/wind.gdshader")
+	_rasen_material.set_shader_parameter("ruhe", GRAS_RUHE)
+	_rasen_material.set_shader_parameter("staerke", 0.0)           # kurzer Rasen wiegt sich nicht
+	_rasen_material.set_shader_parameter("ton_dunkel", Vector3(0.40, 0.61, 0.30))
+	_rasen_material.set_shader_parameter("ton_mitte", Vector3(0.46, 0.68, 0.33))
+	_rasen_material.set_shader_parameter("ton_hell", Vector3(0.54, 0.75, 0.38))
 	var gras: Texture2D = load(WELT + "gras_wild.png")
 	_gras_kurz = load(WELT + "gras_kurz.png")
-	var arten := [["gras_hoch", 1.6], ["klee", 1.2], ["gaensebluemchen", 1.2], ["loewenzahn", 0.9], ["mohn", 0.7]]
-	var texturen: Array[Texture2D] = []
-	var gewichte := PackedFloat32Array()
-	for a in arten:
-		texturen.append(load(WELT + a[0] + ".png"))
-		gewichte.append(a[1])
 	var dichte := FastNoiseLite.new()
 	dichte.seed = 3
 	dichte.frequency = 0.012
-	var schritt := 10                                              # sehr dicht: verwilderte Wiese
+	var schritt := 12                                              # dicht: verwilderte Wiese
 	for gy in range(-270, 340, schritt):
 		for gx in range(-430, 530, schritt):
 			var p := Vector2(gx + rng.randf_range(-4, 4), gy + rng.randf_range(-4, 4))
 			if dichte.get_noise_2dv(p) < -0.42 or _im_wasser(p):
 				continue                                           # kleine Lichtung oder Wasser
-			var halm := _pflanze(gras, p, rng)
+			var halm := _pflanze(gras, p, rng, _gras_material)
 			var zelle := Vector2i((p / MAEH_ZELLE).floor())
 			if not _gras_raster.has(zelle):
 				_gras_raster[zelle] = []
 			_gras_raster[zelle].append(halm)
-	for i in 260:
+	var hoch: Texture2D = load(WELT + "gras_hoch.png")
+	for i in 45:                                                   # einzelne hohe Graeser
 		var p := Vector2(rng.randf_range(-430, 530), rng.randf_range(-270, 340))
 		if not _im_wasser(p):
-			_pflanze(texturen[rng.rand_weighted(gewichte)], p, rng)
+			_pflanze(hoch, p, rng, _wind_material)
+	var arten := [["klee", 1.2], ["gaensebluemchen", 1.2], ["loewenzahn", 0.9], ["mohn", 0.7]]
+	var texturen: Array[Texture2D] = []
+	var gewichte := PackedFloat32Array()
+	for a in arten:
+		texturen.append(load(WELT + a[0] + ".png"))
+		gewichte.append(a[1])
+	for i in 34:                                                   # Blumeninseln: 2 bis 6 Pflanzen einer Art
+		var mitte := Vector2(rng.randf_range(-430, 530), rng.randf_range(-270, 340))
+		var tex := texturen[rng.rand_weighted(gewichte)]
+		for k in rng.randi_range(2, 6):
+			var p := mitte + Vector2(rng.randf_range(-26, 26), rng.randf_range(-16, 16))
+			if not _im_wasser(p):
+				_pflanze(tex, p, rng, _wind_material)
 
 
-func _pflanze(tex: Texture2D, p: Vector2, rng: RandomNumberGenerator) -> Sprite2D:
+func _pflanze(tex: Texture2D, p: Vector2, rng: RandomNumberGenerator, mat: ShaderMaterial) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = tex
 	s.centered = false
 	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
 	s.position = p.round()
 	s.flip_h = rng.randf() < 0.5
-	s.material = _wind_material                                    # ein gemeinsames Material fuer alle
+	s.material = mat                                               # zwei gemeinsame Materialien: Gras, Blumen
 	_welt.add_child(s)
 	var zelle := Vector2i((p / FELD).floor())
 	if not _pflanzen_raster.has(zelle):
@@ -409,6 +430,7 @@ func maehen(pos: Vector2) -> void:
 			for halm: Sprite2D in _gras_raster.get(z + Vector2i(dx, dy), []):
 				if halm.texture != _gras_kurz and ((halm.position - pos) * Vector2(1.0, 1.4)).length() < MAEH_RADIUS:
 					halm.texture = _gras_kurz
+					halm.material = _rasen_material
 					halm.offset = Vector2(-_gras_kurz.get_width() / 2.0, -_gras_kurz.get_height())
 					gemaeht += 1
 	if gemaeht > 0:
