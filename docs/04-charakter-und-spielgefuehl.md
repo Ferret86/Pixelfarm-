@@ -147,7 +147,7 @@ Vergleich mit getauschter Frisur ohne Hut: [gliederpuppe-gehen.gif](vorschau/gli
 
 Das Godot-Projekt liegt in `game/`. Die Testszene zeigt eine Wiese mit Teich, auf der die Figur in 8 Richtungen läuft; die Kamera folgt ihr. Die Effekte der Szene sind in [Dokument 03](03-technik-und-fahrplan.md) beschrieben.
 
-- **Steuerung:** Pfeiltasten oder WASD gehen, F wechselt die Frisur, H setzt den Hut auf und ab, T lässt die Zeit schneller laufen, R schaltet den Regen ein und aus, mit gehaltener Leertaste wird gemäht.
+- **Steuerung:** Pfeiltasten oder WASD gehen, F wechselt die Frisur, H setzt den Hut auf und ab, T lässt die Zeit schneller laufen, R schaltet den Regen ein und aus, 1 und 2 wählen Sense und Spaten, mit gehaltener Leertaste wird das Werkzeug benutzt.
 - **Aufbau:** Die Figur besteht aus übereinanderliegenden Ebenen – Körper (Outfit), Werkzeug, Hände und Kopf (Frisur, wahlweise mit Hut). Jede Ebene ist ein Spritesheet mit gleichem Raster: 8 Zeilen für die Richtungen, Spalte 0 für die Ruhepose, danach je 8 Spalten für Gehen, Mähen im Gehen und Mähen im Stand. Outfit, Frisur und Hut werden durch Austausch der Textur gewechselt.
 - **Spritesheets:** `game/assets/character/puppe/sheets/`, erzeugt von `tools/puppe_test.py`. Wer Teile oder Bewegung ändert, führt das Skript neu aus.
 - **Geprüft:** Das Projekt wurde mit Godot 4.3 gestartet und in allen 8 Richtungen automatisch durchgelaufen (`tools/godot_bildschirmfoto_test.gd`). Tastatureingaben selbst konnten dabei nicht getestet werden.
@@ -155,6 +155,10 @@ Das Godot-Projekt liegt in `game/`. Die Testszene zeigt eine Wiese mit Teich, au
 **Werkzeuge – die Sense:** Die Animation folgt dem echten Mähen. Die linke Hand hält den oberen Griff am Stielende, die rechte den unteren Griff; das Blatt liegt flach am Boden und zeigt nach links. Der Schnitt ist ein weiter Bogen von rechts nach links um den Körper, der Oberkörper dreht mit; danach wird die Sense leicht angehoben nach rechts zurückgeführt. Geschnitten wird nur im Schwung nach links, genau dort, wo das Blatt liegt.
 
 Technisch rechnet das Puppen-Skript (`tools/puppe_test.py`) mit einem einfachen Raummodell: Hände, Stiel und Blatt werden um die Körperachse gedreht und schräg von oben ins Bild gesetzt. Daraus ergeben sich für jede der 8 Richtungen die richtige Verkürzung und die Überdeckung – das Skript entscheidet pro Bild, was hinter und was vor dem Körper liegt. Die Unterarme werden so gedreht, dass die Handschuhe an den Griffen liegen. Im Spiel sind das vier zusätzliche Ebenen (Werkzeug und Hände, je hinten und vorn) im selben Raster wie Körper und Kopf; die Lage des Blatts je Bild steht in `game/data/sense.json`. Das Sensenblatt und der Stiel werden dabei gezeichnet statt aus der gemalten Sense übernommen; die gemalte Grafik bleibt für Inventar und Anzeige.
+
+**Werkzeuge – der Spaten:** Umgraben in vier Phasen: ansetzen, mit dem Fuß eintreten, den Stiel nach hinten hebeln, die Scholle anheben und zur Seite wenden. Die rechte Hand hält den Quergriff oben, die linke führt den Stiel. Was vom Blatt im Boden steckt, wird nicht gezeichnet. Der Spaten nutzt dieselben Ebenen und dieselbe Technik wie die Sense; im Spiel wählt man mit 1 die Sense und mit 2 den Spaten.
+
+**Beete:** Der Boden ist in Felder von 32 Pixeln eingeteilt. Eine kleine Karte merkt sich, welche Felder umgegraben sind; ein Shader malt dort Erde mit Schollen und lässt die Kanten unregelmäßig auslaufen, sodass kein Kästchenmuster entsteht. Beim Umgraben verschwinden die Pflanzen auf dem Feld.
 
 **Am PC starten:** Godot 4.3 oder neuer installieren, das Repository herunterladen, in Godot „Importieren“ wählen und `game/project.godot` öffnen, dann F5 drücken.
 

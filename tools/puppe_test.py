@@ -76,6 +76,7 @@ RICHTUNGEN = [('unten', False), ('unten_links', True), ('seite', False), ('oben_
               ('hinten', False), ('oben_links', False), ('seite', True), ('unten_links', False)]
 ZELLE = (176, 144)             # Zelle im Spritesheet; viel groesser als die Figur, weil die Sense weit ausholt
 FUSSZEILE = 104                # Zeile der Fusssohle innerhalb einer Zelle
+STAND_ANIMATIONEN = ('maehen_stand', 'graben')   # Beine und Kopf bleiben ruhig
 
 
 class View:
@@ -138,20 +139,36 @@ class View:
     S_SPITZE = (-10.0, 46.0, 0.0)                                # Blattspitze, zeigt nach links
     BODEN = 0.55                                                 # Stauchung der Bodenebene im Bild
 
-    def by_fuer(self, i, anim):
-        return self.K[i] if anim == 'maehen_gehen' else 1                    # im Stand leicht in den Knien
+    # --- Spaten: Umgraben ------------------------------------------------------------------------
+    # Ansetzen, mit dem Fuss eintreten, Stiel nach hinten hebeln, Scholle anheben, zur Seite wenden.
+    # Je Bild: Blattspitze und Stielende im Raummodell (seitlich, vorwaerts, Hoehe); negative Hoehe
+    # heisst, das Blatt steckt im Boden. Die rechte Hand haelt den Griff oben, die linke fuehrt den Stiel.
+    SPATEN = [((2, 14, 8), (1, 6, 46)), ((2, 15, 0), (1, 8, 42)), ((2, 15, -6), (1, 9, 36)),
+              ((2, 15, -6), (1, 0, 31)), ((3, 17, 5), (1, 3, 36)), ((13, 14, 7), (2, 4, 36)),
+              ((13, 14, 3), (2, 5, 38)), ((5, 14, 7), (1, 6, 44))]
+    SPATEN_SCHOLLE = [0, 0, 0, 0, 1, 1, 2, 0]              # 1 = Scholle auf dem Blatt, 2 = faellt herunter
+    SPATEN_IN_KNIEN = [0, 1, 2, 1, 0, 0, 0, 0]
+    SPATEN_STICHT = 3                                       # in diesem Bild wird der Boden gewendet
+    SPATEN_BLATT = 12.0                                     # Laenge des Blatts
 
-    def sense_abbild(self, i, anim):
+    def by_fuer(self, i, anim):
+        if anim == 'maehen_gehen': return self.K[i]
+        if anim == 'graben': return self.SPATEN_IN_KNIEN[i]
+        return 1                                                             # Maehen im Stand: leicht in den Knien
+
+    def abbild(self, drehung, by):
         """Liefert eine Funktion Modellpunkt -> (Bildpunkt, Tiefe); Tiefe > 0 = naeher an der Kamera."""
         fx, fy = self.MAEH['vor']; rx, ry = -fy, fx                           # rechts der Figur
-        ph = math.radians(self.SENSE_DREHUNG[i]); c, sn = math.cos(ph), math.sin(ph)
-        fuss = self.MAEH['fuss']; by = self.by_fuer(i, anim)
-        def abbild(p, hub=0.0):
+        ph = math.radians(drehung); c, sn = math.cos(ph), math.sin(ph)
+        fuss = self.MAEH['fuss']
+        def ab(p, hub=0.0):
             sx, d = p[0] * c + p[1] * sn, -p[0] * sn + p[1] * c               # Drehung um die Koerperachse
             gx, gy = rx * sx + fx * d, ry * sx + fy * d                       # auf den Boden gelegt
-            hoch = p[2] + hub + (0 if p[2] == 0 else -by)                     # Haende federn mit dem Koerper
+            hoch = p[2] + hub + (0 if p[2] <= 0 else -by)                     # Haende federn mit dem Koerper
             return (fuss[0] + gx, fuss[1] + gy * self.BODEN - hoch), gy
-        return abbild
+        return ab
+
+    def sense_abbild(self, i, anim): return self.abbild(self.SENSE_DREHUNG[i], self.by_fuer(i, anim))
 
     def sense_punkte(self, i, anim):
         ab = self.sense_abbild(i, anim); hub = self.SENSE_HUB[i]
@@ -169,6 +186,26 @@ class View:
         return {'L': L, 'R': R, 'B': B, 'T': T, 'E': E, 'tiefe': {'L': tl, 'R': tr, 'B': tb},
                 'blatt': aussen + innen[::-1], 'grat': aussen}
 
+    def spaten_punkte(self, i, anim):
+        ab = self.abbild(0.0, self.by_fuer(i, anim))
+        spitze, ende = self.SPATEN[i]
+        mix = lambda t: tuple(ende[j] + (spitze[j] - ende[j]) * t for j in range(3))
+        laenge = math.dist(spitze, ende)
+        blatt_ab = 1.0 - self.SPATEN_BLATT / laenge                           # hier beginnt das Blatt
+        boden = 1.0 if spitze[2] >= 0 else ende[2] / (ende[2] - spitze[2])    # was im Boden steckt, bleibt unsichtbar
+        R, tr = ab(mix(0.04)); L, tl = ab(mix(0.5))
+        E, _ = ab(ende); A, ta = ab(mix(blatt_ab)); S, _ = ab(mix(min(1.0, boden)))
+        quer = (S[1] - A[1], A[0] - S[0]); n = math.hypot(*quer) or 1.0      # quer zum Stiel, fuer die Blattbreite
+        q = (quer[0] / n * 3.6, quer[1] / n * 3.6)
+        blatt = [(A[0] + q[0], A[1] + q[1]), (S[0] + q[0] * 0.8, S[1] + q[1] * 0.8),
+                 (S[0] - q[0] * 0.8, S[1] - q[1] * 0.8), (A[0] - q[0], A[1] - q[1])]
+        return {'L': L, 'R': R, 'E': E, 'A': A, 'S': S, 'blatt': blatt, 'griff': q,
+                'sichtbar': boden > blatt_ab + 0.02, 'scholle': self.SPATEN_SCHOLLE[i],
+                'tiefe': {'L': tl, 'R': tr, 'A': ta}}
+
+    def werkzeug_punkte(self, i, anim):
+        return self.spaten_punkte(i, anim) if anim == 'graben' else self.sense_punkte(i, anim)
+
     def arm_an(self, teil, gelenk, hand, ziel):
         """Dreht ein Arm-Teilbild um sein Gelenk zur Zielstelle und schiebt es so nach, dass die Hand
         genau dort liegt (der kleine Rest verschwindet unter dem Aermel)."""
@@ -182,32 +219,52 @@ class View:
     def zell_versatz(self): return ((ZELLE[0] - self.W) // 2, FUSSZEILE - self.FEET)
 
     def werkzeug_ebenen(self, i, anim):
-        """Sense in zwei Ebenen (hinter und vor dem Koerper), je nachdem wo ihre Teile gerade liegen."""
+        """Werkzeug in zwei Ebenen (hinter und vor dem Koerper), je nachdem wo seine Teile gerade liegen."""
         ebenen = {'hinten': Image.new('RGBA', ZELLE), 'vorn': Image.new('RGBA', ZELLE)}
         if i is None or anim == 'gehen': return ebenen
-        g = self.sense_punkte(i, anim); ox, oy = self.zell_versatz()
+        g = self.werkzeug_punkte(i, anim); ox, oy = self.zell_versatz()
         z = lambda p: (p[0] + ox, p[1] + oy)
         wo = lambda t: 'vorn' if t >= -1.0 else 'hinten'
         def stiel(d, pts):
             d.line([z(q) for q in pts], fill=(26, 16, 14, 255), width=4, joint='curve')
             d.line([z(q) for q in pts], fill=(150, 98, 62, 255), width=2, joint='curve')
-        d = ImageDraw.Draw(ebenen[wo(g['tiefe']['B'])])                       # unteres Stielstueck und Blatt
+        stahl, stahl_rand, glanz = (196, 204, 214, 255), (30, 30, 40, 255), (238, 242, 246, 255)
+        if anim == 'graben':
+            d = ImageDraw.Draw(ebenen[wo(g['tiefe']['A'])])
+            stiel(d, [g['E'], g['A']])
+            q = g['griff']                                                    # Quergriff am Stielende
+            stiel(d, [(g['E'][0] - q[0] * 0.8, g['E'][1] - q[1] * 0.8), (g['E'][0] + q[0] * 0.8, g['E'][1] + q[1] * 0.8)])
+            if g['sichtbar']:
+                d.polygon([z(q) for q in g['blatt']], fill=stahl, outline=stahl_rand)
+                d.line([z(g['A']), z(g['S'])], fill=glanz, width=1)
+            if g['scholle']:                                                  # Erdscholle auf dem Blatt bzw. im Fall
+                cx, cy = z(g['S']); cy += 5 if g['scholle'] == 2 else -3
+                d.ellipse([cx - 5, cy - 4, cx + 5, cy + 3], fill=(96, 62, 40, 255), outline=(40, 24, 18, 255))
+                d.point([(cx - 2, cy - 2), (cx + 1, cy - 1), (cx + 3, cy)], fill=(138, 92, 58, 255))
+            return ebenen
+        d = ImageDraw.Draw(ebenen[wo(g['tiefe']['B'])])                       # unteres Stielstueck und Sensenblatt
         stiel(d, [g['R'], g['B']])
-        d.polygon([z(q) for q in g['blatt']], fill=(196, 204, 214, 255), outline=(30, 30, 40, 255))
-        d.line([z(q) for q in g['grat'][1:-1]], fill=(238, 242, 246, 255), width=1)
+        d.polygon([z(q) for q in g['blatt']], fill=stahl, outline=stahl_rand)
+        d.line([z(q) for q in g['grat'][1:-1]], fill=glanz, width=1)
         d = ImageDraw.Draw(ebenen[wo((g['tiefe']['L'] + g['tiefe']['R']) / 2)])  # Stielstueck zwischen den Haenden
         stiel(d, [g['E'], g['L'], g['R']])
         return ebenen
 
     def haende_ebenen(self, i, outfit, anim):
-        """Beide Arme in zwei Ebenen (hinter und vor dem Koerper); die Haende liegen an den Griffen."""
+        """Beide Arme in zwei Ebenen (hinter und vor dem Koerper); die Haende liegen am Stiel."""
         ebenen = {'hinten': self.new(), 'vorn': self.new()}
         if i is not None and anim != 'gehen':
-            g = self.sense_punkte(i, anim)
+            g = self.werkzeug_punkte(i, anim)
             for griff, (teil, gelenk, hand, dunkel) in self.sensen_arme(outfit).items():
                 arm = self.arm_an(teil, gelenk, hand, g[griff])
                 ebenen['vorn' if g['tiefe'][griff] >= -1.0 else 'hinten'].alpha_composite(shade(arm) if dunkel else arm)
         return {k: self.in_zelle(v) for k, v in ebenen.items()}
+
+    def spaten_stich(self):
+        """Stelle am Boden, an der der Spaten sticht, relativ zu den Fuessen (fuer das Spiel)."""
+        ab = self.abbild(0.0, 0); f = self.MAEH['fuss']; t = self.SPATEN[self.SPATEN_STICHT][0]
+        (x, y), _ = ab((t[0], t[1] + 4, 0.0))
+        return (round(x - f[0], 1), round(y - f[1], 1))
 
     def sense_schwerpunkt(self, i):
         """Mitte des Blatts am Boden relativ zu den Fuessen (fuer das Maehen im Spiel)."""
@@ -265,7 +322,7 @@ class Schreiten(View):
         """i = Bild im Zyklus oder None fuer die Ruhepose; kopf=False liefert nur den Koerper.
         anim: 'gehen', 'maehen_gehen' (Beine gehen, Arme schwingen die Sense) oder 'maehen_stand'."""
         ruhe = i is None
-        amp = 0 if ruhe or anim == 'maehen_stand' else 1            # Beine
+        amp = 0 if ruhe or anim in STAND_ANIMATIONEN else 1          # Beine
         ps = self.koerper[outfit]; c = self.new(); by = amp and self.K[i]; ph = 2 * math.pi * (i or 0) / N
         phase = {'l': ph, 'r': ph + math.pi}
         for side in self.BEINFOLGE:
@@ -284,8 +341,9 @@ class Schreiten(View):
         dreh = 0
         if not (anim == 'gehen' or ruhe):                                    # Oberkoerper dreht mit dem Schwung
             by = self.by_fuer(i, anim)
-            rx = -self.MAEH['vor'][1]
-            dreh = round(1.6 * rx * math.sin(math.radians(self.SENSE_DREHUNG[i])))
+            if anim.startswith('maehen'):
+                rx = -self.MAEH['vor'][1]
+                dreh = round(1.6 * rx * math.sin(math.radians(self.SENSE_DREHUNG[i])))
         self.put(c, ps['torso'], dreh, by)
         if kopf: self.top(c, i if amp else None, haar, hut, self.K)
         return c
@@ -465,7 +523,7 @@ class Seite(View):
 
     def frame(self, i, outfit, haar=None, hut=False, kopf=True, anim='gehen'):
         ruhe = i is None
-        amp = 0 if ruhe or anim == 'maehen_stand' else 1
+        amp = 0 if ruhe or anim in STAND_ANIMATIONEN else 1
         ps = self.koerper[outfit]; c = self.new(); by = amp and self.K[i]; ph = 2 * math.pi * (i or 0) / N
         sh = (self.SCHULTER[0], self.SCHULTER[1] + by)
         maehen = not (anim == 'gehen' or ruhe)
@@ -535,7 +593,8 @@ def render_kompass(path, V, combo, cell=(96, 108), scale=4, ms=100):
     return frames
 
 
-ANIMATIONEN = ['gehen', 'maehen_gehen', 'maehen_stand']       # je 8 Spalten nach der Ruhepose
+ANIMATIONEN = ['gehen', 'maehen_gehen', 'maehen_stand', 'graben']   # je 8 Spalten nach der Ruhepose
+WERKZEUGE = {'sense': ['maehen_gehen', 'maehen_stand'], 'spaten': ['graben']}
 
 
 def export_sheets(V, out):
@@ -561,8 +620,10 @@ def export_sheets(V, out):
         sheet(lambda v, i, a: v.frame(i, o, kopf=False, anim=a)).save(f'{out}koerper_{o}.png')
         for lage in ('hinten', 'vorn'):
             sheet(lambda v, i, a: v.haende_ebenen(i, o, a)[lage]).save(f'{out}haende_{o}_{lage}.png')
-    for lage in ('hinten', 'vorn'):
-        sheet(lambda v, i, a: v.werkzeug_ebenen(i, a)[lage]).save(f'{out}werkzeug_sense_{lage}.png')
+    leer = Image.new('RGBA', ZELLE)
+    for werkzeug, anims in WERKZEUGE.items():                 # je Werkzeug nur seine eigenen Animationen
+        for lage in ('hinten', 'vorn'):
+            sheet(lambda v, i, a: v.werkzeug_ebenen(i, a)[lage] if a in anims else leer).save(f'{out}werkzeug_{werkzeug}_{lage}.png')
     # Wo das Blatt je Richtung und Bild am Boden liegt und ob es gerade schneidet - fuer das Spiel
     daten = {'schneidet': View.SENSE_SCHNEIDET, 'blatt': []}
     for name, flip in RICHTUNGEN:
@@ -570,9 +631,14 @@ def export_sheets(V, out):
         daten['blatt'].append([[-x if flip else x, y] for x, y in zeile])
     os.makedirs(ROOT + '/game/data', exist_ok=True)
     with open(ROOT + '/game/data/sense.json', 'w') as f: json.dump(daten, f)
+    spaten = {'bild': View.SPATEN_STICHT, 'stich': []}        # wo der Spaten je Richtung in den Boden sticht
+    for name, flip in RICHTUNGEN:
+        x, y = V[name].spaten_stich()
+        spaten['stich'].append([-x if flip else x, y])
+    with open(ROOT + '/game/data/spaten.json', 'w') as f: json.dump(spaten, f)
     for f in FRISUREN:
         # der Kopf wippt nur mit, wenn die Beine gehen
-        kopf = lambda v, i, a, hut: v.kopf_ebene(None if a == 'maehen_stand' else i, f, hut)
+        kopf = lambda v, i, a, hut: v.kopf_ebene(None if a in STAND_ANIMATIONEN else i, f, hut)
         sheet(lambda v, i, a: kopf(v, i, a, False)).save(f'{out}kopf_{f}.png')
         sheet(lambda v, i, a: kopf(v, i, a, True)).save(f'{out}kopf_{f}_strohhut.png')
     return outfits

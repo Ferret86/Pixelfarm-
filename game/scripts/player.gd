@@ -6,6 +6,7 @@ extends CharacterBody2D
 ## Maehen im Stand. Was hinter und was vor dem Koerper liegt, steckt bereits in den Ebenen.
 
 signal schnitt(wo: Vector2)       ## das Sensenblatt schneidet gerade an dieser Stelle
+signal stich(wo: Vector2)         ## der Spaten wendet an dieser Stelle den Boden
 
 const SHEETS := "res://assets/character/puppe/sheets/"
 const CELL := Vector2i(176, 144)
@@ -18,7 +19,8 @@ const MAEH_FPS := 8.0          # ein Schwung dauert eine Sekunde
 const SPALTE_GEHEN := 1
 const SPALTE_MAEHEN_GEHEN := 9
 const SPALTE_MAEHEN_STAND := 17
-const SPALTEN := 25
+const SPALTE_GRABEN := 25
+const SPALTEN := 33
 
 # Eingabewinkel (rechts = 0, im Uhrzeigersinn in 45-Grad-Schritten) -> Zeile im Spritesheet
 const ROW_FOR_OCTANT := [2, 1, 0, 7, 6, 5, 4, 3]
@@ -26,6 +28,7 @@ const ROW_FOR_OCTANT := [2, 1, 0, 7, 6, 5, 4, 3]
 var outfit := "karohemd"
 var frisur := "zopf"
 var hut := true
+var werkzeug := "sense"       # "sense" oder "spaten"
 
 var _body: Sprite2D
 var _head: Sprite2D
@@ -34,13 +37,14 @@ var _anim_time := 0.0
 var _moving := false
 var auto_dir := Vector2.ZERO
 var auto_maehen := false       # nur fuer automatische Tests; im Spiel: Leertaste halten
-var maeht := false
+var maeht := false             # Werkzeug wird gerade benutzt
 var _tool_hinten: Sprite2D
 var _hands_hinten: Sprite2D
 var _tool_vorn: Sprite2D
 var _hands_vorn: Sprite2D
 var _bild_alt := -1
 var _sense: Dictionary         # aus data/sense.json: Lage des Blatts je Richtung und Bild
+var _spaten: Dictionary        # aus data/spaten.json: wo der Spaten je Richtung sticht
 
 
 func _ready() -> void:
@@ -50,12 +54,11 @@ func _ready() -> void:
 	_tool_vorn = _make_layer()
 	_hands_vorn = _make_layer()
 	_head = _make_layer()
-	_tool_hinten.texture = load(SHEETS + "werkzeug_sense_hinten.png")
-	_tool_vorn.texture = load(SHEETS + "werkzeug_sense_vorn.png")
 	# vor dem Koerper liegt die Sense ueber dem hohen Gras, damit man das Blatt sieht
 	_tool_vorn.z_index = 1
 	_hands_vorn.z_index = 1
 	_sense = JSON.parse_string(FileAccess.get_file_as_string("res://data/sense.json"))
+	_spaten = JSON.parse_string(FileAccess.get_file_as_string("res://data/spaten.json"))
 	apply_look()
 	var shape := CollisionShape2D.new()
 	var kreis := CircleShape2D.new()
@@ -91,6 +94,8 @@ func apply_look() -> void:
 	_body.texture = load(SHEETS + "koerper_%s.png" % outfit)
 	_hands_hinten.texture = load(SHEETS + "haende_%s_hinten.png" % outfit)
 	_hands_vorn.texture = load(SHEETS + "haende_%s_vorn.png" % outfit)
+	_tool_hinten.texture = load(SHEETS + "werkzeug_%s_hinten.png" % werkzeug)
+	_tool_vorn.texture = load(SHEETS + "werkzeug_%s_vorn.png" % werkzeug)
 	_head.texture = load(SHEETS + "kopf_%s%s.png" % [frisur, "_strohhut" if hut else ""])
 	_update_frame()
 
@@ -113,6 +118,8 @@ func _physics_process(delta: float) -> void:
 		_anim_time += delta
 	else:
 		_anim_time = 0.0
+	if maeht and werkzeug == "spaten":
+		_moving = false                                    # beim Umgraben bleibt die Figur stehen
 	velocity = dir * (MAEH_SPEED if maeht else SPEED) if _moving else Vector2.ZERO
 	move_and_slide()
 	_update_frame()
@@ -120,7 +127,14 @@ func _physics_process(delta: float) -> void:
 
 func _update_frame() -> void:
 	var col := 0                                         # Spalte 0 = Ruhepose
-	if maeht:
+	if maeht and werkzeug == "spaten":
+		var bild := int(_anim_time * MAEH_FPS) % WALK_FRAMES
+		col = SPALTE_GRABEN + bild
+		if bild != _bild_alt and bild == int(_spaten.bild):  # der Stiel wird gehebelt: Boden wenden
+			var st: Array = _spaten.stich[_row]
+			stich.emit(global_position + Vector2(st[0], st[1]))
+		_bild_alt = bild
+	elif maeht:
 		var bild := int(_anim_time * MAEH_FPS) % WALK_FRAMES
 		col = (SPALTE_MAEHEN_GEHEN if _moving else SPALTE_MAEHEN_STAND) + bild
 		# geschnitten wird nur im Schwung von rechts nach links, genau dort, wo das Blatt liegt

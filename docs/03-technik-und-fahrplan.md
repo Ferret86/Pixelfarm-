@@ -76,6 +76,7 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 | Wasser | Tiefenverlauf, wandernde Wellen, Glitzern, atmender Uferschaum |
 | Verwilderte Wiese im Wind | sehr dicht stehende, hohe Grasbüschel mit kleinen Lichtungen; Böen laufen als Welle über die Wiese |
 | Mähen mit der Sense | Leertaste halten: Die Figur schwingt die Sense im Stand oder langsam gehend; jeder Schwung mäht einen Bogen vor ihr zu kurzem Rasen, Halme fliegen auf, das Schnittgut wird als Heu gezählt |
+| Umgraben mit dem Spaten | Leertaste halten: Die Figur setzt den Spaten an, tritt ihn ein, hebelt und wendet die Scholle; das Feld vor ihr wird zu Erde mit groben Schollen und unregelmäßiger Kante. Geht nur auf gemähter Fläche. Dabei fallen Soden, Steine und Würmer an |
 | Gras reagiert auf die Figur | Halme in der Nähe werden zur Seite gedrückt und niedergetreten und rascheln, solange die Figur läuft (im Shader, ein gemeinsames Material für alle Pflanzen) |
 | Wolkenschatten | ziehen langsam über die Wiese |
 | Blütenblätter | treiben mit dem Wind durchs Bild |
@@ -88,7 +89,9 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 
 ![Testszene in Godot](vorschau/godot-test.png)
 
-![Figur läuft durch dichtes Gras](vorschau/godot-gras.gif)
+![Mähen mit der Sense](vorschau/godot-gras.gif)
+
+![Beet umgraben](vorschau/godot-beet.gif)
 
 Pflanzen und Gegenstände liegen in `game/assets/welt/` und stammen aus demselben SpriteCook-Modell wie die Spielfigur (`pixel-engine-image-v1`). Es zeichnet exakt in Zielgröße bis 128 Pixel und kostet 6 Credits pro Bild; der Pixel-Stil passt zur Figur. Dieses Modell ist der Standard für Umgebungsgrafiken.
 

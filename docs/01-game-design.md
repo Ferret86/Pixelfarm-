@@ -52,30 +52,35 @@ Aufstehen → Tiere versorgen, gießen, ernten → frei wählen: angeln, erkunde
 - Rankhilfen, Obstbäume, Beerensträucher, Gewächshaus (ganzjährig), Reisfelder am Wasser, später Tropenfrüchte.
 - **Riesengemüse:** Mit Geduld und guter Zucht wachsen übergroße Exemplare für das Erntefest.
 
-### Beete anlegen – vom Wildwuchs zum Saatbeet
+### Beete anlegen
 
-Ein Beet entsteht wie im echten Garten in mehreren Arbeitsgängen mit verschiedenen Werkzeugen. Das ist anfangs Arbeit, aber **ein einmal angelegtes Beet bleibt**: Zwischen zwei Kulturen genügt es, zu lockern und zu harken. Damit unterscheidet sich das Spiel von Farmspielen, in denen jedes Feld vor jeder Saat neu gehackt wird.
+Wie in gemütlichen Farmspielen üblich gibt es nur wenige Pflichtschritte. Die übrigen Arbeitsgänge des echten Gärtnerns sind freiwillig und verbessern die Ernte – wer es eilig hat, lässt sie weg.
+
+**Pflicht**
 
 | Schritt | Werkzeug | Was passiert | Was dabei abfällt |
 |---|---|---|---|
 | 1. Mähen | Sense | Hohes Gras wird zu kurzem Rasen | Heu |
-| 2. Beet abstecken | Pflöcke und Schnur | Der Spieler zieht ein Rechteck auf; die Schnur zeigt die künftige Beetkante | – |
-| 3. Grasnarbe abstechen | Spaten | Der Rasen wird Stück für Stück abgehoben, darunter liegt roher Boden | Grassoden (für Kompost oder zum Ausbessern von Rasen) |
-| 4. Umgraben | Spaten, später Grabegabel | Der Boden wird gelockert und liegt in groben Schollen | Steine (Baumaterial), Wurzeln, Regenwürmer (Angelköder) |
-| 5. Kompost einarbeiten | Grabegabel | Freiwillig: hebt die Bodenqualität | – |
-| 6. Harken | Rechen | Schollen werden zu feiner, ebener Erde – das Saatbeet ist fertig | Reststeine |
-| 7. Saatrille ziehen und säen | Hacke, Saatgut | Rille ziehen, Samen einlegen, Rille zuschieben | – |
-| 8. Angießen | Gießkanne | Die Saat wird angegossen | – |
+| 2. Umgraben | Spaten | Sticht die Grasnarbe ab und wendet den Boden in einem Zug | Grassoden, Steine, Regenwürmer (Angelköder) |
+| 3. Säen | Saatgut | – | – |
+| 4. Gießen | Gießkanne | – | – |
 
-Regeln, die es angenehm halten:
+**Freiwillig – für bessere Ernte**
 
+| Schritt | Werkzeug | Vorteil |
+|---|---|---|
+| Harken | Rechen | Feines Saatbeet: Die Saat geht schneller und gleichmäßiger auf |
+| Kompost einarbeiten | Spaten oder Grabegabel | Höhere Bodenqualität, mehr Sterne bei der Ernte |
+| Lockern statt Wenden | Grabegabel (späteres Werkzeug) | Schont den Boden: Die Qualität bleibt über die Jahre erhalten |
+
+Regeln:
+
+- **Ein angelegtes Beet bleibt.** Zwischen zwei Kulturen muss nichts neu angelegt werden.
 - Jeder Schritt wirkt auf eine kleine Fläche vor der Figur; bessere Werkzeuge schaffen mehr auf einmal.
-- Die Grabegabel lockert schonender als der Spaten und erhält die Bodenqualität – ein späteres, besseres Werkzeug.
-- Zu nasser Boden lässt sich schlecht bearbeiten: Direkt nach starkem Regen dauert das Umgraben länger.
-- Mit Freunden wird daraus Arbeitsteilung: Einer mäht, einer sticht ab, einer harkt.
-- Der Boden zeigt jeden Zustand sichtbar: Wildwuchs, Rasen, roher Boden, Schollen, feines Saatbeet, Saatrillen, feuchte Erde.
+- Der Boden zeigt jeden Zustand sichtbar: Wildwuchs, Rasen, umgegrabene Schollen, feines Saatbeet, feuchte Erde.
+- Mit Freunden wird daraus Arbeitsteilung: Einer mäht, einer gräbt um, einer harkt.
 
-Die Schrittfolge orientiert sich an Gartenanleitungen (Fläche markieren, Grasnarbe 10–15 cm tief abstechen, etwa spatentief umgraben, Steine und Wurzeln auslesen, Kompost einarbeiten, fein harken, Saatrillen entlang einer Schnur ziehen). Die Reihenfolge der Feinarbeit ist aus mehreren Quellen zusammengesetzt.
+Vorbild für die Aufteilung: In Spielen wie Stardew Valley oder Story of Seasons genügt ein Hackenschlag pro Feld; Simulationen wie der Landwirtschafts-Simulator kennen mehr Arbeitsgänge, von denen viele nur den Ertrag steigern. Die freiwilligen Schritte folgen echten Gartenanleitungen (Grasnarbe abstechen, umgraben, Kompost einarbeiten, fein harken).
 
 ### Sortenzucht (Langzeit-System)
 

@@ -2,14 +2,18 @@ extends Node2D
 ## Effekt-Demo: Wiese mit Wolkenschatten, Teich mit Spiegelung, Gras im Wind, Bluetenblaetter,
 ## Tag-Nacht-Verlauf mit Laterne und Gluehwuermchen, Regen mit Pfuetzen. Pflanzen und Gegenstaende
 ## sind gemalte Grafiken aus assets/welt/, Wiese und Wasser entstehen im Shader.
-## Leertaste halten = mit der Sense maehen (im Stand oder langsam gehend). Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller, R = Regen.
+## 1 = Sense, 2 = Spaten; Leertaste halten = Werkzeug benutzen (maehen bzw. umgraben). Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller, R = Regen.
 
 const Player := preload("res://scripts/player.gd")
 const TAGESLAENGE := 90.0                      # Sekunden fuer einen vollen Tag in der Demo
 const TEICH_POS := Vector2(40, 30)
 const TEICH_GROESSE := Vector2(240, 130)
 const WELT := "res://assets/welt/"
+const HINWEIS := "Pfeiltasten/WASD: gehen   1: Sense   2: Spaten   Leertaste: benutzen   R: Regen   T: Zeit   F/H: Frisur/Hut"
 const MAEH_ZELLE := 32.0
+const FELD := 32                               # Kantenlaenge eines Bodenfeldes
+const BEET_URSPRUNG := Vector2i(-14, -9)       # linkes oberes Feld der Beetkarte
+const BEET_GROESSE := Vector2i(31, 20)         # Felder
 const MAEH_RADIUS := 22.0                       # rund um das Sensenblatt
 const BUESCHEL_PRO_HEU := 12                  # so viele gemaehte Bueschel ergeben ein Heu
 const PFUETZEN := [[Vector2(-125, 78), Vector2(72, 34)], [Vector2(-30, 96), Vector2(46, 22)],
@@ -42,14 +46,25 @@ var _schnitt: CPUParticles2D
 var _schnitt_zeit := 0.0
 var maeht := false                             # fuer automatische Tests; im Spiel: Leertaste halten
 var heu := 0
+var soden := 0
+var steine := 0
+var wuermer := 0
 var _heu_reste := 0
 var _heu_label: Label
+var _hinweis_label: Label
+var _meldung_zeit := 0.0
+var _beet_karte: Image                         # ein Pixel pro Feld: 0 = Wiese, 1 = umgegraben
+var _beet_textur: ImageTexture
+var _beet_rect: ColorRect
+var _pflanzen_raster := {}                     # Feld -> alle Pflanzen darauf (werden beim Umgraben entfernt)
+var _zufall := RandomNumberGenerator.new()
 var _seerosen_liste: Array[Sprite2D] = []
 var _schaum: ColorRect
 
 
 func _ready() -> void:
 	_boden()
+	_beet_anlegen()
 	_teich()
 	_welt = Node2D.new()
 	_welt.y_sort_enabled = true
@@ -87,6 +102,8 @@ func _ready() -> void:
 	_gluehwuermchen()
 	_hinweis()
 	player.schnitt.connect(maehen)
+	player.stich.connect(umgraben)
+	_anzeige()
 
 
 func _process(delta: float) -> void:
@@ -107,6 +124,11 @@ func _process(delta: float) -> void:
 		_seerosen_liste[i].offset.y = roundf(sin(Time.get_ticks_msec() / 700.0 + i * 2.0))
 	player.auto_maehen = maeht
 	_schnitt_zeit -= delta
+	if _meldung_zeit > 0.0:
+		_meldung_zeit -= delta
+		if _meldung_zeit <= 0.0:
+			_hinweis_label.text = HINWEIS
+	_beet_rect.material.set_shader_parameter("naesse", naesse)
 	_schnitt.emitting = _schnitt_zeit > 0.0
 	# Gras reagiert im Shader auf die Figur: Position und Bewegung einmal pro Bild uebergeben
 	_wind_material.set_shader_parameter("spieler", player.global_position)
@@ -121,7 +143,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		zeitraffer = 12.0 if event.pressed else 1.0
 	if not event.pressed:
 		return
-	if event.physical_keycode == KEY_R:
+	if event.physical_keycode == KEY_1 or event.physical_keycode == KEY_2:
+		player.werkzeug = "sense" if event.physical_keycode == KEY_1 else "spaten"
+		player.apply_look()
+		_anzeige()
+	elif event.physical_keycode == KEY_R:
 		regen_an = not regen_an
 	elif event.physical_keycode == KEY_F:
 		player.frisur = "bob" if player.frisur == "zopf" else "zopf"
@@ -347,6 +373,10 @@ func _pflanze(tex: Texture2D, p: Vector2, rng: RandomNumberGenerator) -> Sprite2
 	s.flip_h = rng.randf() < 0.5
 	s.material = _wind_material                                    # ein gemeinsames Material fuer alle
 	_welt.add_child(s)
+	var zelle := Vector2i((p / FELD).floor())
+	if not _pflanzen_raster.has(zelle):
+		_pflanzen_raster[zelle] = []
+	_pflanzen_raster[zelle].append(s)
 	return s
 
 
@@ -368,7 +398,58 @@ func maehen(pos: Vector2) -> void:
 		_heu_reste += gemaeht
 		heu += _heu_reste / BUESCHEL_PRO_HEU
 		_heu_reste %= BUESCHEL_PRO_HEU
-		_heu_label.text = "Heu: %d" % heu
+		_anzeige()
+
+
+# --- Beete --------------------------------------------------------------------
+
+func _beet_anlegen() -> void:
+	_beet_karte = Image.create(BEET_GROESSE.x, BEET_GROESSE.y, false, Image.FORMAT_R8)
+	_beet_textur = ImageTexture.create_from_image(_beet_karte)
+	_beet_rect = ColorRect.new()
+	_beet_rect.position = Vector2(BEET_URSPRUNG * FELD)
+	_beet_rect.size = Vector2(BEET_GROESSE * FELD)
+	_beet_rect.material = _shader("res://shaders/beet.gdshader")
+	_beet_rect.material.set_shader_parameter("karte", _beet_textur)
+	_beet_rect.material.set_shader_parameter("zellen", Vector2(BEET_GROESSE))
+	add_child(_beet_rect)
+
+
+## Wendet den Boden auf dem Feld an dieser Stelle. Vorher muss dort gemaeht sein.
+func umgraben(wo: Vector2) -> void:
+	var zelle := Vector2i((wo / FELD).floor())
+	var k := zelle - BEET_URSPRUNG
+	if k.x < 0 or k.y < 0 or k.x >= BEET_GROESSE.x or k.y >= BEET_GROESSE.y:
+		return
+	if _im_wasser(Vector2(zelle * FELD) + Vector2(FELD, FELD) / 2.0) or _beet_karte.get_pixel(k.x, k.y).r > 0.0:
+		return
+	for halm: Sprite2D in _gras_raster.get(zelle, []):
+		if is_instance_valid(halm) and halm.texture != _gras_kurz:
+			_melden("Hier steht das Gras noch zu hoch - erst maehen")
+			return
+	for pflanze in _pflanzen_raster.get(zelle, []):                 # Grasnarbe samt Blumen abstechen
+		if is_instance_valid(pflanze):
+			pflanze.queue_free()
+	_pflanzen_raster.erase(zelle)
+	_gras_raster.erase(zelle)
+	_beet_karte.set_pixel(k.x, k.y, Color(1.0 / 255.0, 0, 0))
+	_beet_textur.update(_beet_karte)
+	soden += 1
+	if _zufall.randf() < 0.3:
+		steine += 1
+	if _zufall.randf() < 0.35:
+		wuermer += 1
+	_anzeige()
+
+
+func _melden(text: String) -> void:
+	_hinweis_label.text = text
+	_meldung_zeit = 2.0
+
+
+func _anzeige() -> void:
+	_heu_label.text = "Werkzeug: %s\nHeu %d   Soden %d   Steine %d   Wuermer %d" % [
+		"Sense" if player.werkzeug == "sense" else "Spaten", heu, soden, steine, wuermer]
 
 
 func _schnitt_anlegen() -> void:
@@ -507,11 +588,11 @@ func _hinweis() -> void:
 	l.position = Vector2(6, 4)
 	l.add_theme_font_size_override("font_size", 16)
 	l.scale = Vector2(0.5, 0.5)
-	l.text = "Pfeiltasten/WASD: gehen   F: Frisur   H: Hut   T: Zeit schneller   R: Regen   Leertaste: maehen"
+	l.text = HINWEIS
 	ui.add_child(l)
+	_hinweis_label = l
 	_heu_label = Label.new()
-	_heu_label.position = Vector2(590, 4)
+	_heu_label.position = Vector2(6, 16)
 	_heu_label.add_theme_font_size_override("font_size", 16)
 	_heu_label.scale = Vector2(0.5, 0.5)
-	_heu_label.text = "Heu: 0"
 	ui.add_child(_heu_label)
