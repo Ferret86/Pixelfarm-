@@ -64,5 +64,17 @@
     "sha12": "d1ff64dbf8a0",
     "label": "Figur Anime-Stil B",
     "file": "game/assets/character/stil-leitbild/anime_b.png"
+  },
+  {
+    "asset_id": "cc004d2f-c4fa-4c9b-9ca1-001b6277045d",
+    "sha12": "e316facda39c",
+    "label": "Figur 64px A",
+    "file": "game/assets/character/stil-leitbild/figur64_a.png"
+  },
+  {
+    "asset_id": "2cee2631-e403-46e8-afaa-5cad886517a3",
+    "sha12": "79a2bab42d77",
+    "label": "Figur 64px B",
+    "file": "game/assets/character/stil-leitbild/figur64_b.png"
   }
 ]

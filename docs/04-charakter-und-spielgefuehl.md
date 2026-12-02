@@ -213,3 +213,9 @@ Faustregel: Die Figur ist rund **2 Kacheln hoch und 1 Kachel breit** und nimmt *
 **Festlegung (Vorschlag):** 32×32-Kacheln, Bildschirm 640×360, Figur **ca. 64 Pixel hoch** (2 Kacheln). Damit das Anime-Gesicht bei dieser Größe lesbar bleibt, bekommt die Figur einen größeren Kopf (etwa 3,5 Köpfe hoch statt 5 wie im Entwurf) und gröbere, klarere Formen. Für Nahaufnahmen (Figuren-Editor, Dialoge, Fang-Pose) wird die Kamera herangezoomt bzw. ein größeres Porträt gezeigt.
 
 Da die Figur als 3D-Modell dargestellt wird, lässt sich die Größe später ohne Neuzeichnen ändern.
+
+### Erster 64-Pixel-Entwurf
+
+![Figur in 64 Pixeln](vorschau/figur-64px.png)
+
+Zwei Entwürfe in echter Spielgröße (48×64 Pixel), Dateien in `game/assets/character/stil-leitbild/`. Sie sind kindlicher geraten als geplant (etwa 2,5 statt 3,5 Köpfe hoch).
