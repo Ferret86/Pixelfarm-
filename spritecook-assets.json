@@ -178,5 +178,53 @@
     "sha12": "17465e450783",
     "label": "Puppe Quelle: seite/latzhose_ohne_arm",
     "file": "game/assets/character/puppe/quelle/seite/latzhose_ohne_arm.png"
+  },
+  {
+    "asset_id": "2fd0eed7-ea26-40d4-9b44-040c31bba0c7",
+    "sha12": "8a83ea0cef7d",
+    "label": "Puppe Quelle: vorne/karohemd_kontakt",
+    "file": "game/assets/character/puppe/quelle/vorne/karohemd_kontakt.png"
+  },
+  {
+    "asset_id": "34886b8c-7288-4549-8cec-467b91a7a264",
+    "sha12": "08238ba35dab",
+    "label": "Puppe Quelle: vorne/karohemd_passage",
+    "file": "game/assets/character/puppe/quelle/vorne/karohemd_passage.png"
+  },
+  {
+    "asset_id": "2d6d9a00-d228-49bf-9a70-87e2e081359f",
+    "sha12": "fe7ca9ab8355",
+    "label": "Puppe Quelle: vorne/latzhose_kontakt",
+    "file": "game/assets/character/puppe/quelle/vorne/latzhose_kontakt.png"
+  },
+  {
+    "asset_id": "2a8acc3d-3201-43c9-8c58-502c5b4f8936",
+    "sha12": "313fbb228a78",
+    "label": "Puppe Quelle: vorne/latzhose_passage",
+    "file": "game/assets/character/puppe/quelle/vorne/latzhose_passage.png"
+  },
+  {
+    "asset_id": "f6a204be-e67e-4ee4-b93a-b4e8914e8c91",
+    "sha12": "496696ef53d9",
+    "label": "Puppe Quelle: hinten/karohemd_kontakt",
+    "file": "game/assets/character/puppe/quelle/hinten/karohemd_kontakt.png"
+  },
+  {
+    "asset_id": "f4c59de3-fb0c-4d01-89ef-c60a2537e86b",
+    "sha12": "4593cf00603c",
+    "label": "Puppe Quelle: hinten/karohemd_passage",
+    "file": "game/assets/character/puppe/quelle/hinten/karohemd_passage.png"
+  },
+  {
+    "asset_id": "80ee6b4e-a8f5-4b2d-b3e5-77404b766fa7",
+    "sha12": "e53150533cbe",
+    "label": "Puppe Quelle: hinten/latzhose_kontakt",
+    "file": "game/assets/character/puppe/quelle/hinten/latzhose_kontakt.png"
+  },
+  {
+    "asset_id": "b74e80b9-c56a-4dfa-a8b1-64bcc4f8a979",
+    "sha12": "3bd5c999a02e",
+    "label": "Puppe Quelle: hinten/latzhose_passage",
+    "file": "game/assets/character/puppe/quelle/hinten/latzhose_passage.png"
   }
 ]

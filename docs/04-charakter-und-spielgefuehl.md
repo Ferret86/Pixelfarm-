@@ -127,14 +127,16 @@ Zwei Kombinationen (oben Karohemd, Zopf und Strohhut; unten Latzhose und Bob), j
 
 **Stand**
 
-- Vorne und hinten: Beine heben sich abwechselnd, Arme und Oberkörper wippen mit.
+- Vorne und hinten: Rumpf und Kopf bleiben fest; Arme und Beine kommen aus zwei von SpriteCook gezeichneten Schrittstellungen (Kontakt und Passage) und deren Spiegelung. Das ergibt vier Schrittphasen pro Zyklus.
 - Seitlich: drehbare Gelenke an Schulter, Hüfte und Knie. Für den verdeckten Rumpf hat SpriteCook eine Fassung ohne Arm erzeugt.
-- Unter der Hutkrempe liegt eine Schattenfläche, damit kein Hintergrund durchscheint.
+- Hut: Unter der Krempe liegt eine Schattenfläche, und Haare oberhalb der Hutkante werden ausgeblendet – auch während der Bewegung.
+
+**Kosten pro neuem Outfit:** eine Grundfassung je Ansicht, dazu zwei Schrittstellungen für vorne und hinten und eine armlose Fassung für die Seite – zusammen 8 Bilder, rund 96 Credits. Eine neue Frisur oder ein Hut braucht 3 Bilder (36 Credits).
 
 **Noch offen**
 
-- Seitenansicht ist noch rau: gedrehte Beine und Arme zeigen Treppchen, der Schritt ist kurz.
 - Diagonalen fehlen, ebenso weitere Animationen (stehen, rennen, Werkzeuge).
+- Vorne und hinten gibt es bisher vier Schrittphasen; Zwischenbilder würden die Bewegung weicher machen.
 - Umsetzung in Godot.
 
 ## 7. Weitere Gameplay-Vorschläge

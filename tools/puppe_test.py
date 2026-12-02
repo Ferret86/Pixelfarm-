@@ -99,6 +99,10 @@ class View:
         self.koepfe = {f: self.head(f) for f in FRISUREN}
         self.hut = self.hat()
         self.hut_unten = {f: self.underside(self.hut, h) for f, h in self.koepfe.items()}
+        # Unterkante des Huts je Spalte: Haare darueber werden bei aufgesetztem Hut ausgeblendet
+        low = [max((y for y in range(self.H) if self.hut.getpixel((x, y))[3]), default=None) for x in range(self.W)]
+        cols = [x for x in range(self.W) if low[x] is not None]
+        self.hutkante = [low[x] if low[x] is not None else low[min(cols, key=lambda c: abs(c - x))] for x in range(self.W)]
         self.koerper = {o: self.body(o) for o in OUTFITS}
         d = f'{T}{self.name}/'; os.makedirs(d, exist_ok=True)
         for f, im in self.koepfe.items(): im.save(f'{d}kopf_{f}.png')
@@ -112,40 +116,45 @@ class View:
 
     def top(self, c, i, haar, hut, K):
         ky, hy = K[(i - 1) % N], K[(i - 2) % N]          # Kopf und Hut schwingen leicht nach
-        if hut: self.put(c, self.hut_unten[haar], 0, hy)
-        self.put(c, self.koepfe[haar], 0, ky)
+        kopf = self.koepfe[haar]
+        if hut:
+            self.put(c, self.hut_unten[haar], 0, hy)
+            kopf = kopf.copy()                               # Haare oberhalb der Hutkante ausblenden
+            for x in range(self.W):
+                for y in range(0, min(self.H, self.hutkante[x] + hy - ky + 1)):
+                    kopf.putpixel((x, y), (0, 0, 0, 0))
+        self.put(c, kopf, 0, ky)
         if hut: self.put(c, self.hut, 0, hy)
 
 
 class Frontal(View):
-    """Vorder- und Rueckansicht: Arme haengen seitlich, Beine heben sich abwechselnd."""
-    BEIN_L = [0, -2, -3, -2, 0, 0, 0, 0]
-    BEIN_R = [0, 0, 0, 0, 0, -2, -3, -2]
+    """Vorder- und Rueckansicht: Rumpf und Kopf bleiben fest, Arme und Beine kommen aus
+    gezeichneten Schrittstellungen (Kontakt, Passage) und deren Spiegelung."""
     K = [1, 0, -1, 0, 1, 0, -1, 0]
-    ARM = [0, 1, 1, 1, 0, -1, -1, -1]
+    FOLGE = [('kontakt', False), ('kontakt', False), ('passage', False), ('passage', False),
+             ('kontakt', True), ('kontakt', True), ('passage', True), ('passage', True)]
 
     def body(self, outfit):
         src = self.src[SRC_OUTFIT[outfit]]
-        parts = {k: self.new() for k in ('torso', 'arm_l', 'arm_r', 'bein_l', 'bein_r')}
-        for y in range(self.H):
-            for x in range(self.W):
-                p = src.getpixel((x, y))
-                if not p[3] or self.is_head(x, y): continue
-                arm = self.in_arm(x, y)
-                if arm: parts[arm].putpixel((x, y), p)
-                elif y >= self.LEG_TOP:
-                    parts['bein_l' if x <= self.SPLIT_X else 'bein_r'].putpixel((x, y), p)
-                    if y == self.LEG_TOP and dark(p): parts['torso'].putpixel((x, y), p)
-                else: parts['torso'].putpixel((x, y), p)
-        for k in ('arm_l', 'arm_r'): extend_up(parts[k], 3)
-        for k in ('bein_l', 'bein_r'): extend_up(parts[k], 3, skip=1)
-        extend_up(parts['torso'], 2)
+        torso = self.cut(src, lambda x, y, p: not self.is_head(x, y) and not self.in_arm(x, y) and
+                         (y < self.LEG_TOP or (y == self.LEG_TOP and dark(p))))
+        parts = {'torso': extend_up(torso, 2)}
+        for pose in ('kontakt', 'passage'):
+            ps = load(self.name, f'{outfit}_{pose}')
+            arme = self.cut(ps, lambda x, y, p: not self.is_head(x, y) and y < self.LEG_TOP + 3 and self.arm_zone(x, y))
+            beine = self.cut(ps, lambda x, y, p: y >= self.LEG_TOP and not (y < self.LEG_TOP + 3 and self.arm_zone(x, y)))
+            extend_up(beine, 3, skip=1)
+            for k, im in (('arme', arme), ('beine', beine)):
+                parts[f'{pose}_{k}'] = im
+                m = self.new(); m.paste(im.transpose(Image.FLIP_LEFT_RIGHT), (self.MIRROR_SHIFT, 0))
+                parts[f'{pose}_{k}_gespiegelt'] = m
         return parts
 
     def frame(self, i, outfit, haar, hut):
         ps = self.koerper[outfit]; c = self.new(); by = self.K[i]
-        self.put(c, ps['bein_l'], 0, self.BEIN_L[i]); self.put(c, ps['bein_r'], 0, self.BEIN_R[i])
-        self.put(c, ps['arm_l'], 0, by + self.ARM[i]); self.put(c, ps['arm_r'], 0, by - self.ARM[i])
+        pose, flip = self.FOLGE[i]; sfx = '_gespiegelt' if flip else ''
+        self.put(c, ps[f'{pose}_beine{sfx}'])
+        self.put(c, ps[f'{pose}_arme{sfx}'], 0, by)
         self.put(c, ps['torso'], 0, by)
         self.top(c, i, haar, hut, self.K)
         return c
@@ -165,10 +174,14 @@ class Vorne(Frontal):
 
     def is_head(self, x, y): return (x, y) in self.HEAD
 
+    MIRROR_SHIFT = 0
+
     def in_arm(self, x, y):
         if y < 52 or y > 65: return None
         if x <= (26 if y <= 55 else 25): return 'arm_l'
         return 'arm_r' if x >= 46 else None
+
+    def arm_zone(self, x, y): return y >= 50 and (x <= 26 or x >= 45)
 
     def head(self, f):
         s, b = self.src[f], self.src['bob']
@@ -191,10 +204,14 @@ class Hinten(Frontal):
     def __init__(self): self.src = {n: load('hinten', n) for n in ('mit_hut', 'zopf', 'bob', 'latzhose')}
     def is_head(self, x, y): return y <= 49
 
+    MIRROR_SHIFT = 2
+
     def in_arm(self, x, y):
         if y < 63 or y > 76: return None
         if x <= (34 if y <= 65 else 35): return 'arm_l'
         return 'arm_r' if x >= (54 if y <= 65 else 55) else None
+
+    def arm_zone(self, x, y): return y >= 61 and (x <= 35 or x >= 55)
 
     def head(self, f):
         s, b = self.src[f], self.src['bob']
