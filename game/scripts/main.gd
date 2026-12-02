@@ -1,13 +1,16 @@
 extends Node2D
 ## Effekt-Demo: Wiese mit Wolkenschatten, Teich mit Spiegelung, Gras im Wind, Bluetenblaetter,
 ## Tag-Nacht-Verlauf mit Laterne und Gluehwuermchen, Regen mit Pfuetzen. Pflanzen und Gegenstaende
-## sind gemalte Grafiken aus assets/welt/, Wiese und Wasser entstehen im Shader. Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller, R = Regen.
+## sind gemalte Grafiken aus assets/welt/, Wiese und Wasser entstehen im Shader.
+## Leertaste halten = Gras maehen. Pfeiltasten/WASD = gehen, F = Frisur, H = Hut, T = Zeit schneller, R = Regen.
 
 const Player := preload("res://scripts/player.gd")
 const TAGESLAENGE := 90.0                      # Sekunden fuer einen vollen Tag in der Demo
 const TEICH_POS := Vector2(40, 30)
 const TEICH_GROESSE := Vector2(240, 130)
 const WELT := "res://assets/welt/"
+const MAEH_ZELLE := 32.0
+const MAEH_RADIUS := 38.0
 const PFUETZEN := [[Vector2(-125, 78), Vector2(72, 34)], [Vector2(-30, 96), Vector2(46, 22)],
 	[Vector2(-210, 20), Vector2(54, 26)], [Vector2(120, -70), Vector2(64, 30)], [Vector2(300, 60), Vector2(58, 28)]]
 
@@ -32,6 +35,11 @@ var _licht: PointLight2D
 var _gluehen: CPUParticles2D
 var _wind_material: ShaderMaterial
 var _bewegung := 0.0
+var _gras_raster := {}                           # Rasterzelle -> Grasbueschel, fuer schnelles Maehen
+var _gras_kurz: Texture2D
+var _schnitt: CPUParticles2D
+var _schnitt_zeit := 0.0
+var maeht := false                             # fuer automatische Tests; im Spiel: Leertaste halten
 var _seerosen_liste: Array[Sprite2D] = []
 var _schaum: ColorRect
 
@@ -43,6 +51,7 @@ func _ready() -> void:
 	_welt.y_sort_enabled = true
 	add_child(_welt)
 	_pflanzen()
+	_schnitt_anlegen()
 	_laterne(Vector2(-20, 20))
 	_objekt(WELT + "kirschbaum.png", Vector2(-150, 8), 6.0, 0.35)
 	_objekt(WELT + "holunder.png", Vector2(-236, -52), 9.0, 0.4)
@@ -91,6 +100,10 @@ func _process(delta: float) -> void:
 			sp.sprites[i].frame_coords = quellen[i].frame_coords
 	for i in _seerosen_liste.size():                               # Seerosen wippen sanft auf dem Wasser
 		_seerosen_liste[i].offset.y = roundf(sin(Time.get_ticks_msec() / 700.0 + i * 2.0))
+	if maeht or Input.is_physical_key_pressed(KEY_SPACE):
+		maehen(player.global_position)
+	_schnitt_zeit -= delta
+	_schnitt.emitting = _schnitt_zeit > 0.0
 	# Gras reagiert im Shader auf die Figur: Position und Bewegung einmal pro Bild uebergeben
 	_wind_material.set_shader_parameter("spieler", player.global_position)
 	_bewegung = lerpf(_bewegung, 1.0 if player.velocity.length() > 5.0 else 0.0, 8.0 * delta)
@@ -293,7 +306,8 @@ func _pflanzen() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	_wind_material = _shader("res://shaders/wind.gdshader")
-	var gras: Texture2D = load(WELT + "gras_buschel.png")
+	var gras: Texture2D = load(WELT + "gras_wild.png")
+	_gras_kurz = load(WELT + "gras_kurz.png")
 	var arten := [["gras_hoch", 1.6], ["klee", 1.2], ["gaensebluemchen", 1.2], ["loewenzahn", 0.9], ["mohn", 0.7]]
 	var texturen: Array[Texture2D] = []
 	var gewichte := PackedFloat32Array()
@@ -303,20 +317,24 @@ func _pflanzen() -> void:
 	var dichte := FastNoiseLite.new()
 	dichte.seed = 3
 	dichte.frequency = 0.012
-	var schritt := 15
+	var schritt := 10                                              # sehr dicht: verwilderte Wiese
 	for gy in range(-270, 340, schritt):
 		for gx in range(-430, 530, schritt):
-			var p := Vector2(gx + rng.randf_range(-5, 5), gy + rng.randf_range(-5, 5))
-			if dichte.get_noise_2dv(p) < -0.02 or _im_wasser(p):
-				continue                                           # lichte Stelle oder Wasser
-			_pflanze(gras, p, rng)
+			var p := Vector2(gx + rng.randf_range(-4, 4), gy + rng.randf_range(-4, 4))
+			if dichte.get_noise_2dv(p) < -0.42 or _im_wasser(p):
+				continue                                           # kleine Lichtung oder Wasser
+			var halm := _pflanze(gras, p, rng)
+			var zelle := Vector2i((p / MAEH_ZELLE).floor())
+			if not _gras_raster.has(zelle):
+				_gras_raster[zelle] = []
+			_gras_raster[zelle].append(halm)
 	for i in 260:
 		var p := Vector2(rng.randf_range(-430, 530), rng.randf_range(-270, 340))
 		if not _im_wasser(p):
 			_pflanze(texturen[rng.rand_weighted(gewichte)], p, rng)
 
 
-func _pflanze(tex: Texture2D, p: Vector2, rng: RandomNumberGenerator) -> void:
+func _pflanze(tex: Texture2D, p: Vector2, rng: RandomNumberGenerator) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = tex
 	s.centered = false
@@ -325,6 +343,41 @@ func _pflanze(tex: Texture2D, p: Vector2, rng: RandomNumberGenerator) -> void:
 	s.flip_h = rng.randf() < 0.5
 	s.material = _wind_material                                    # ein gemeinsames Material fuer alle
 	_welt.add_child(s)
+	return s
+
+
+## Maeht das Gras rund um eine Stelle: hohe Bueschel werden zu kurzem Rasen, Halme fliegen auf.
+func maehen(pos: Vector2) -> void:
+	var gemaeht := 0
+	var z := Vector2i((pos / MAEH_ZELLE).floor())
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			for halm: Sprite2D in _gras_raster.get(z + Vector2i(dx, dy), []):
+				if halm.texture != _gras_kurz and halm.position.distance_to(pos + Vector2(0, -4)) < MAEH_RADIUS:
+					halm.texture = _gras_kurz
+					halm.offset = Vector2(-_gras_kurz.get_width() / 2.0, -_gras_kurz.get_height())
+					gemaeht += 1
+	if gemaeht > 0:
+		_schnitt.position = pos + Vector2(0, -6)
+		_schnitt_zeit = 0.18
+
+
+func _schnitt_anlegen() -> void:
+	_schnitt = CPUParticles2D.new()
+	_schnitt.amount = 28
+	_schnitt.lifetime = 0.55
+	_schnitt.explosiveness = 0.2
+	_schnitt.direction = Vector2(0, -1)
+	_schnitt.spread = 70.0
+	_schnitt.gravity = Vector2(0, 240)
+	_schnitt.initial_velocity_min = 40.0
+	_schnitt.initial_velocity_max = 95.0
+	_schnitt.scale_amount_min = 1.0
+	_schnitt.scale_amount_max = 2.0
+	_schnitt.color = Color8(120, 186, 84)
+	_schnitt.z_index = 40
+	_schnitt.emitting = false
+	add_child(_schnitt)
 
 
 func _im_wasser(p: Vector2) -> bool:
@@ -445,5 +498,5 @@ func _hinweis() -> void:
 	l.position = Vector2(6, 4)
 	l.add_theme_font_size_override("font_size", 16)
 	l.scale = Vector2(0.5, 0.5)
-	l.text = "Pfeiltasten/WASD: gehen   F: Frisur   H: Hut   T: Zeit schneller   R: Regen"
+	l.text = "Pfeiltasten/WASD: gehen   F: Frisur   H: Hut   T: Zeit schneller   R: Regen   Leertaste: maehen"
 	ui.add_child(l)

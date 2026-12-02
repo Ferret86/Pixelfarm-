@@ -67,6 +67,13 @@ Aufstehen → Tiere versorgen, gießen, ernten → frei wählen: angeln, erkunde
 - Haustiere (Katze, Hund) begleiten den Spieler und finden gelegentlich Dinge.
 - Pferd oder Esel als Reittier für die große Welt.
 
+### Verwilderte Wiese
+
+- Zu Beginn ist der Hof von hohem, dichtem Gras überwuchert – man watet regelrecht hindurch.
+- Der Spieler mäht nach und nach Flächen frei: erst mit der Sense, später mit besseren Werkzeugen. Gemähtes Gras bleibt als kurzer Rasen stehen und wächst über die Wochen langsam nach.
+- Das Schnittgut wird zu **Heu** und damit zu Winterfutter für die Tiere.
+- Ungemähte Ecken haben ihren Wert: Dort wachsen Wildblumen, leben Insekten und Bienen finden Nahrung. Wer alles kurz hält, verliert das.
+
 ### Hof-Ausbau
 
 - Wohnhaus in mehreren Stufen, frei einrichtbar (Möbel, Tapeten, Böden).

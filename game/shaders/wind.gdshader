@@ -17,6 +17,6 @@ void vertex() {
 	if (VERTEX.y < -1.0) {
 		float rascheln = bewegung * sin(TIME * 24.0 + wp.x * 1.3 + wp.y) * 1.6;
 		VERTEX.x += round(wind * staerke + nah * (sign(d.x) * druck + rascheln));
-		VERTEX.y += round(sqrt(nah) * 13.0);          // niedergetreten: Oberkante sinkt
+		VERTEX.y += round(sqrt(nah) * -VERTEX.y * 0.5);  // niedergetreten: Oberkante sinkt auf halbe Hoehe
 	}
 }

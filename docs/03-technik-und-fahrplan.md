@@ -74,7 +74,8 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 | Pfützen | wachsen bei Regen von der Mitte aus, zeigen Tropfenringe und spiegeln die Figur; trocknen danach langsam |
 | Nasser Boden | Wiese wird bei Regen dunkler und satter |
 | Wasser | Tiefenverlauf, wandernde Wellen, Glitzern, atmender Uferschaum |
-| Dichte Wiese im Wind | Grasbüschel auf verwackeltem Raster mit dichten Stellen und Lichtungen; Böen laufen als Welle über die Wiese |
+| Verwilderte Wiese im Wind | sehr dicht stehende, hohe Grasbüschel mit kleinen Lichtungen; Böen laufen als Welle über die Wiese |
+| Mähen | Leertaste halten: Gras rund um die Figur wird zu kurzem Rasen, Halme fliegen auf |
 | Gras reagiert auf die Figur | Halme in der Nähe werden zur Seite gedrückt und niedergetreten und rascheln, solange die Figur läuft (im Shader, ein gemeinsames Material für alle Pflanzen) |
 | Wolkenschatten | ziehen langsam über die Wiese |
 | Blütenblätter | treiben mit dem Wind durchs Bild |

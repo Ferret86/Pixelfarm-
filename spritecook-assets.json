@@ -346,5 +346,17 @@
     "sha12": "ce4c14cf1048",
     "label": "Welt: kiste",
     "file": "game/assets/welt/kiste.png"
+  },
+  {
+    "asset_id": "7744ebd3-27cd-4ea2-b917-7fa8149ba9ab",
+    "sha12": "d1a746a305d1",
+    "label": "Welt: gras_wild",
+    "file": "game/assets/welt/gras_wild.png"
+  },
+  {
+    "asset_id": "025a0ae5-5e08-4e40-861d-f8719fd62fca",
+    "sha12": "133b5cf6b7af",
+    "label": "Welt: gras_kurz",
+    "file": "game/assets/welt/gras_kurz.png"
   }
 ]
