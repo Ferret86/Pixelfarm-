@@ -219,3 +219,9 @@ Da die Figur als 3D-Modell dargestellt wird, lässt sich die Größe später ohn
 ![Figur in 64 Pixeln](vorschau/figur-64px.png)
 
 Zwei Entwürfe in echter Spielgröße (48×64 Pixel), Dateien in `game/assets/character/stil-leitbild/`. Sie sind kindlicher geraten als geplant (etwa 2,5 statt 3,5 Köpfe hoch).
+
+### 80-Pixel-Entwürfe
+
+![Figur in 80 Pixeln](vorschau/figur-80px.png)
+
+Drei Entwürfe in echter Spielgröße (56×80 Pixel), daneben zum Vergleich die 64er-Figur. Dateien in `game/assets/character/stil-leitbild/`.

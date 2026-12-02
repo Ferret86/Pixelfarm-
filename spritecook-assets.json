@@ -76,5 +76,23 @@
     "sha12": "79a2bab42d77",
     "label": "Figur 64px B",
     "file": "game/assets/character/stil-leitbild/figur64_b.png"
+  },
+  {
+    "asset_id": "f047e41f-1e7c-4296-8e70-cd88a19c314f",
+    "sha12": "a3eef34d15a4",
+    "label": "Figur 80px A",
+    "file": "game/assets/character/stil-leitbild/figur80_a.png"
+  },
+  {
+    "asset_id": "dd31dd34-05a7-4219-ad48-3e9d2df67f4f",
+    "sha12": "60e7fee3268d",
+    "label": "Figur 80px B",
+    "file": "game/assets/character/stil-leitbild/figur80_b.png"
+  },
+  {
+    "asset_id": "5f8b7d0e-869c-4fd4-8bd5-ba6804fc8dcc",
+    "sha12": "d7c9370f37b8",
+    "label": "Figur 80px C",
+    "file": "game/assets/character/stil-leitbild/figur80_c.png"
   }
 ]
