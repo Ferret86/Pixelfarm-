@@ -94,5 +94,29 @@
     "sha12": "d7c9370f37b8",
     "label": "Figur 80px C",
     "file": "game/assets/character/stil-leitbild/figur80_c.png"
+  },
+  {
+    "asset_id": "fdbbcc22-a34a-41fc-93ec-7f94dd2df916",
+    "sha12": "a67f63b9db41",
+    "label": "Figur 80px final (hochgeladen)",
+    "file": "game/assets/character/stil-leitbild/figur80_final.png"
+  },
+  {
+    "asset_id": "ab74b7cf-7ae4-462f-bae9-64542b4aec83",
+    "sha12": "0d3606180626",
+    "label": "Puppe Quelle: ohne Hut, Zopf",
+    "file": "game/assets/character/puppe/quelle/zopf.png"
+  },
+  {
+    "asset_id": "3d2f104d-a0b7-4b3f-92d1-c7f424911889",
+    "sha12": "590a28e425c4",
+    "label": "Puppe Quelle: Bob",
+    "file": "game/assets/character/puppe/quelle/bob.png"
+  },
+  {
+    "asset_id": "013b2324-607c-4a3c-8510-40b13a91ad96",
+    "sha12": "8f5331bf9897",
+    "label": "Puppe Quelle: Latzhose",
+    "file": "game/assets/character/puppe/quelle/latzhose.png"
   }
 ]

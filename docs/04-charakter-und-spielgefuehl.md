@@ -73,11 +73,11 @@ Zum Umfang: Stufe 1 bedeutet rund 8 × 5 × 8 = **320 Einzelbilder**, alle Stufe
 
 ## 5. Figuren-Editor: anpassbare Basisfigur
 
-**Entscheidung:** Der Spieler gestaltet seine Figur selbst – Körper, Gesicht, Frisur und Kleidung sind frei kombinierbar. Die Figur aus dem ersten Test (Abschnitt 8) entsprach nicht dem gewünschten Aussehen und wird nicht weiterverwendet.
+**Entscheidung:** Der Spieler gestaltet seine Figur selbst – Körper, Gesicht, Frisur und Kleidung sind frei kombinierbar.
 
 ### Stil-Leitbild: Anime
 
-Die Figur soll dem Referenzbild entsprechen: große ausdrucksstarke Augen mit Glanzlichtern, kleine Nase, offenes Lächeln, gerötete Wangen, voluminöses Haar mit langen Strähnen, weiche Schattierung. Diese beiden Entwürfe (aus dem Referenzbild abgeleitet) sind die Zielvorgabe für die 3D-Basisfigur:
+Die Figur soll dem Referenzbild entsprechen: große ausdrucksstarke Augen mit Glanzlichtern, kleine Nase, offenes Lächeln, gerötete Wangen, voluminöses Haar mit langen Strähnen, weiche Schattierung. Diese beiden Entwürfe (aus dem Referenzbild abgeleitet) waren die Stilvorgabe für die Spielfigur:
 
 ![Figur im Anime-Stil](vorschau/figur-anime-stil.png)
 
@@ -93,52 +93,39 @@ Die Figur soll dem Referenzbild entsprechen: große ausdrucksstarke Augen mit Gl
 
 Neue Kleidung und Frisuren sind Belohnungen im Spiel (Schneiderin, Feste, Erfolge, selbst gefärbte Stoffe).
 
-### Warum das den Herstellungsweg ändert
+### Umsetzung: 2D-Gliederpuppe
 
-Mit gezeichneten Sprites müsste **jedes Einzelteil für jedes Bild jeder Animation in jeder Richtung** passgenau vorliegen: 20 Frisuren × über 1.500 Bilder sind 30.000 Bilder – nur für die Haare. KI-Werkzeuge wie SpriteCook erzeugen ganze Figuren, aber keine pixelgenau deckungsgleichen Einzelteile. Von Hand ist das für ein kleines Team nicht zu schaffen.
+Die Figur besteht aus einzelnen gezeichneten Teilen (Kopf mit Frisur, Hut, Oberkörper, Arme, Beine), die ein Skelett in Godot bewegt.
 
-### Lösung: 3D-Figur, als Pixel-Art dargestellt
-
-Die Spielfigur ist intern ein 3D-Modell mit Skelett. Das Spiel zeigt sie in niedriger Auflösung mit Umrisslinie und flächigen Farben, sodass sie wie Pixel-Art aussieht und sich in die 2D-Welt einfügt.
-
-| Wunsch | Wie die 3D-Figur ihn erfüllt |
+| Wunsch | Wie die Gliederpuppe ihn erfüllt |
 |---|---|
-| Anpassbarer Körper | Regler für Körperbau und Größe (Formschlüssel) |
-| Gesichtsmerkmale | Austauschbare Augen-, Mund- und Brauen-Texturen, Farbwahl |
-| Kleidung und Frisuren | Einzelne Teile, die am selben Skelett hängen – jede Animation funktioniert automatisch mit jedem Teil |
-| 8 oder mehr Blickrichtungen | Beliebig viele Winkel ohne Mehraufwand |
-| Nahtlose Übergänge | Echte Überblendung zwischen Bewegungen statt vorgezeichneter Zwischenbilder |
-| Neue Animationen | Einmal erstellen, gilt für alle Figuren und Outfits |
+| Frisur, Kleidung, Hut tauschen | Teile werden ausgetauscht; jedes Teil wird nur einmal pro Blickrichtung gezeichnet, nicht pro Animationsbild |
+| Körper | Größe und Statur über das Skelett verstellbar |
+| Farben | Haut, Haare und Kleidung färbt das Spiel um |
+| Nahtlose Übergänge | Bewegungen kommen vom Skelett und werden überblendet |
+| Neue Animationen | Einmal erstellen, gilt für alle Outfits |
 
-Damit es nach Pixel-Art aussieht und nicht nach 3D:
+**So entstehen die Teile:** Ausgangspunkt ist die gewählte Figur. SpriteCook ändert jeweils nur ein Merkmal (Hut weg, andere Frisur, anderes Outfit) und lässt Raster und Position unverändert. Das Skript `tools/puppe_test.py` schneidet daraus die Teile und füllt verdeckte Stellen auf.
 
-- Darstellung in kleiner Auflösung, ganzzahlig vergrößert
-- Animation in 12 Schritten pro Sekunde statt stufenlos
-- Drehung rastet auf 8 oder 16 Richtungen ein
-- Dunkle Umrisslinie, wenige Farbstufen pro Fläche, feste Farbpalette
+**Verworfen:** Bild für Bild gezeichnete Einzelteile (zu viele Bilder) und eine 3D-Figur (niemand im Projekt kann 3D modellieren).
 
-### Werkzeuge für diesen Weg
+**Einschränkungen**
 
-- **Blender:** Basisfigur, Kleidung, Frisuren modellieren und anpassen
-- **Mixamo:** Skelett automatisch einsetzen; fertige Grundbewegungen (stehen, gehen, rennen, tragen, sitzen). Farm-Aktionen sind dort nur teilweise vorhanden und müssen ergänzt werden
-- **Fertige Basisfiguren als Startpunkt** (am PC zu prüfen): VRoid Studio (kostenlos, Anime-Stil wie im Referenzbild, bringt Körper-, Gesichts-, Frisur- und Kleidungsregler mit) oder MPFB/MakeHuman für Blender (frei nutzbar, realistischere Proportionen)
-- **Godot:** stellt die 3D-Figur in einem kleinen Bildausschnitt dar und setzt sie in die 2D-Welt
-- **SpriteCook:** weiterhin für Welt, Kacheln, Gebäude, Pflanzen, Tiere, Gegenstände und Oberfläche
+- Gliederpuppen wirken etwas steifer als Bild für Bild gezeichnete Figuren.
+- Jede Blickrichtung braucht einen eigenen Teilesatz. Start mit vorne, seitlich, hinten; Diagonalen später.
+- Neue Kleidung muss in die Körperform passen (gleiche Silhouette an Schultern und Hüfte).
 
-### Ehrliche Einschränkungen
+## 6. Test der Gliederpuppe
 
-- Die Figur wirkt etwas „sauberer“ als handgemalte Pixel-Art. Ob das zum Rest der Welt passt, zeigt nur ein Test.
-- Tiere und Dorfbewohner sollten für einen einheitlichen Look denselben Weg gehen – oder bewusst als gezeichnete Sprites bleiben, wenn der Test zeigt, dass beides nebeneinander funktioniert.
-- Dieser Weg braucht Arbeit am PC in Blender; vom Smartphone aus lässt er sich nur planen.
+![Gliederpuppe: Gehen mit getauschten Teilen](vorschau/gliederpuppe-gehen.gif)
 
-## 6. Nächster Test für die Figur
+Vier Kombinationen aus zwei Frisuren (Zopf, Bob), zwei Outfits (Karohemd, Latzhose) und Strohhut, alle mit derselben Geh-Animation von vorne (8 Bilder). Die Vorschau stammt aus dem Skript, noch nicht aus Godot.
 
-1. Basisfigur im gewünschten Stil am PC erstellen (VRoid Studio oder Blender).
-2. Skelett und Geh-Animation über Mixamo.
-3. In Godot als Pixel-Darstellung auf eine Wiese aus SpriteCook-Kacheln setzen.
-4. Zwei Frisuren und zwei Outfits tauschen.
+- Quellbilder: `game/assets/character/puppe/quelle/`
+- Einzelteile: `game/assets/character/puppe/teile/`
+- Skript: `tools/puppe_test.py`
 
-Überzeugt das Bild, wird der Weg festgelegt.
+**Noch offen:** Arme und Beine bewegen sich bisher nur auf und ab (keine Drehung in Ellbogen und Knie), Seiten- und Rückansicht fehlen, ebenso die Umsetzung in Godot.
 
 ## 7. Weitere Gameplay-Vorschläge
 
@@ -210,9 +197,7 @@ Faustregel: Die Figur ist rund **2 Kacheln hoch und 1 Kachel breit** und nimmt *
 
 ![Größenvergleich](vorschau/figurengroesse-vergleich.png)
 
-**Festlegung (Vorschlag):** 32×32-Kacheln, Bildschirm 640×360, Figur **ca. 64 Pixel hoch** (2 Kacheln). Damit das Anime-Gesicht bei dieser Größe lesbar bleibt, bekommt die Figur einen größeren Kopf (etwa 3,5 Köpfe hoch statt 5 wie im Entwurf) und gröbere, klarere Formen. Für Nahaufnahmen (Figuren-Editor, Dialoge, Fang-Pose) wird die Kamera herangezoomt bzw. ein größeres Porträt gezeigt.
-
-Da die Figur als 3D-Modell dargestellt wird, lässt sich die Größe später ohne Neuzeichnen ändern.
+**Festlegung:** 32×32-Kacheln, Bildschirm 640×360, Figur **80 Pixel hoch** (2,5 Kacheln, siehe gewählte Figur unten). Der erste Vorschlag waren 64 Pixel: Damit das Anime-Gesicht bei dieser Größe lesbar bleibt, bekommt die Figur einen größeren Kopf (etwa 3,5 Köpfe hoch statt 5 wie im Entwurf) und gröbere, klarere Formen. Für Nahaufnahmen (Figuren-Editor, Dialoge, Fang-Pose) wird die Kamera herangezoomt bzw. ein größeres Porträt gezeigt.
 
 ### Erster 64-Pixel-Entwurf
 

@@ -23,5 +23,5 @@ Du übernimmst einen verlassenen Hof in einem Tal, das langsam einschläft – u
 - **Grafik:** Pixel-Art, 32×32-Kacheln, interne Auflösung 640×360, dynamisches Licht und Shader für Wind, Wasser und Wetter
 - **Assets:** SpriteCook (Figuren, Animationen, Tilesets, UI), Feinschliff per Pixel-Editor
 - **Multiplayer:** 1–4 Spieler Koop, Einladung über Steam-Freundesliste, Host speichert die Welt
-- **Spielfigur:** frei anpassbar (Körper, Gesicht, Frisur, Kleidung) als 3D-Figur in Pixel-Darstellung – Blender und Mixamo
-- **Nicht nötig:** Unity, Unreal
+- **Spielfigur:** Anime-Stil, 80 Pixel hoch, frei anpassbar (Frisur, Kleidung, Hut, Farben) als 2D-Gliederpuppe
+- **Nicht nötig:** Unity, Unreal, Blender, Mixamo
