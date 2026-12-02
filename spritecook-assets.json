@@ -364,11 +364,5 @@
     "sha12": "f9995a96f040",
     "label": "Werkzeug: Sense",
     "file": "game/assets/werkzeug/sense.png"
-  },
-  {
-    "asset_id": "d888fec6-479b-4135-be67-9ed96ef5fd44",
-    "sha12": "ede0aa317aa6",
-    "label": "Werkzeug: Sense, 32 Drehwinkel",
-    "file": "game/assets/werkzeug/sense_drehung.png"
   }
 ]

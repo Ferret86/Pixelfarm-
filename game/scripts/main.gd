@@ -10,7 +10,7 @@ const TEICH_POS := Vector2(40, 30)
 const TEICH_GROESSE := Vector2(240, 130)
 const WELT := "res://assets/welt/"
 const MAEH_ZELLE := 32.0
-const MAEH_RADIUS := 34.0
+const MAEH_RADIUS := 21.0                       # rund um das Sensenblatt
 const BUESCHEL_PRO_HEU := 12                  # so viele gemaehte Bueschel ergeben ein Heu
 const PFUETZEN := [[Vector2(-125, 78), Vector2(72, 34)], [Vector2(-30, 96), Vector2(46, 22)],
 	[Vector2(-210, 20), Vector2(54, 26)], [Vector2(120, -70), Vector2(64, 30)], [Vector2(300, 60), Vector2(58, 28)]]
@@ -355,10 +355,10 @@ func _pflanze(tex: Texture2D, p: Vector2, rng: RandomNumberGenerator) -> Sprite2
 func maehen(pos: Vector2) -> void:
 	var gemaeht := 0
 	var z := Vector2i((pos / MAEH_ZELLE).floor())
-	for dy in range(-2, 3):
-		for dx in range(-2, 3):
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
 			for halm: Sprite2D in _gras_raster.get(z + Vector2i(dx, dy), []):
-				if halm.texture != _gras_kurz and halm.position.distance_to(pos + Vector2(0, -4)) < MAEH_RADIUS:
+				if halm.texture != _gras_kurz and ((halm.position - pos) * Vector2(1.0, 1.4)).length() < MAEH_RADIUS:
 					halm.texture = _gras_kurz
 					halm.offset = Vector2(-_gras_kurz.get_width() / 2.0, -_gras_kurz.get_height())
 					gemaeht += 1

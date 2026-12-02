@@ -72,6 +72,18 @@ def rot_point(p, pivot, deg):
     return (pivot[0] + dx * c + dy * s, pivot[1] - dx * s + dy * c)
 
 
+RICHTUNGEN = [('unten', False), ('unten_links', True), ('seite', False), ('oben_links', True),
+              ('hinten', False), ('oben_links', False), ('seite', True), ('unten_links', False)]
+ZELLE = (128, 128)             # Zelle im Spritesheet; groesser als die Figur, damit die Sense Platz hat
+FUSSZEILE = 100                # Zeile der Fusssohle innerhalb einer Zelle
+
+_sense = Image.open(ROOT + '/game/assets/werkzeug/sense.png').convert('RGBA')
+SENSENBLATT = _sense.crop((0, 0, 40, 17))      # Blatt mit Tuelle; der Stiel wird passend zur Haltung gezeichnet
+SENSE_ANSATZ = (35, 8)                         # Stelle, an der der Stiel ins Blatt laeuft
+SENSE_STIEL = (-14.0, 58.0)                    # Richtung des Stiels in der Vorlage (vom Blatt zum Ende)
+
+
+
 class View:
     """Gemeinsame Logik; Unterklassen legen Masken und Bewegung fest."""
     name = ''; W = H = 0
@@ -115,6 +127,60 @@ class View:
 
     def put(self, c, im, dx=0, dy=0):
         l = self.new(); l.paste(im, (dx, dy)); c.alpha_composite(l)
+
+    # --- Sense: die Haende fuehren den Stiel, das Blatt schwingt ueber den Boden -----------------
+    # Je Ansicht in MAEH: vor = Blickrichtung im Bild, fuss = Punkt zwischen den Fuessen,
+    # bauch = Stelle vor dem Koerper, an der die Haende den Stiel halten,
+    # arme = je Arm das Gelenk (Aermelende bzw. Schulter) und die Mitte des Handschuhs im Teilbild,
+    # oben = Arm, der das Stielende haelt (linke Hand der Figur), unten = Arm naeher am Blatt.
+    SENSE_RADIUS, SENSE_WINKEL, BODEN = 23.0, 62.0, 0.55
+
+    def by_fuer(self, i, anim):
+        return self.K[i] if anim == 'maehen_gehen' else 0
+
+    def maeh_geometrie(self, i, anim):
+        m = self.MAEH; fx, fy = m['vor']; lx, ly = fy, -fx                    # links der Figur
+        th = math.radians(-self.SENSE_WINKEL * math.sin(2 * math.pi * i / N))
+        boden = lambda vx, vy: (vx, vy * self.BODEN)                          # Bodenebene, perspektivisch gestaucht
+        bx, by_ = boden(self.SENSE_RADIUS * (fx * math.cos(th) + lx * math.sin(th)),
+                        self.SENSE_RADIUS * (fy * math.cos(th) + ly * math.sin(th)))
+        blatt = (m['fuss'][0] + bx, m['fuss'][1] + by_ + 2)
+        hx, hy = boden(5 * lx * math.sin(th), 5 * ly * math.sin(th))
+        halt = (m['bauch'][0] + hx, m['bauch'][1] + hy + self.by_fuer(i, anim))
+        d = math.hypot(blatt[0] - halt[0], blatt[1] - halt[1]) or 1.0
+        u = ((blatt[0] - halt[0]) / d, (blatt[1] - halt[1]) / d)              # Stielrichtung zum Blatt
+        return {'blatt': blatt, 'u': u, 'ende': (halt[0] - u[0] * 5, halt[1] - u[1] * 5),
+                'oben': halt, 'unten': (halt[0] + u[0] * 11, halt[1] + u[1] * 11)}
+
+    def arm_an(self, teil, gelenk, hand, ziel):
+        """Dreht ein Arm-Teilbild um sein Gelenk zur Zielstelle und schiebt es so nach, dass die Hand
+        genau dort liegt (der kleine Rest verschwindet unter dem Aermel)."""
+        win = lambda v: math.degrees(math.atan2(v[0], v[1]))
+        d0 = (hand[0] - gelenk[0], hand[1] - gelenk[1]); d1 = (ziel[0] - gelenk[0], ziel[1] - gelenk[1])
+        l0, l1 = math.hypot(*d0), math.hypot(*d1) or 1.0
+        erreicht = (gelenk[0] + d1[0] / l1 * l0, gelenk[1] + d1[1] / l1 * l0)
+        nach = (round(gelenk[0] + ziel[0] - erreicht[0]), round(gelenk[1] + ziel[1] - erreicht[1]))
+        return rotate(teil, gelenk, win(d1) - win(d0), nach)
+
+    def zell_versatz(self): return ((ZELLE[0] - self.W) // 2, FUSSZEILE - self.FEET)
+
+    def werkzeug_ebene(self, i, anim):
+        """Stiel und Sensenblatt in Zellengroesse (groesser als das Figurenbild, weil das Blatt weit ausholt)."""
+        c = Image.new('RGBA', ZELLE)
+        if i is None or anim == 'gehen': return c
+        g = self.maeh_geometrie(i, anim); ox, oy = self.zell_versatz()
+        z = lambda p: (p[0] + ox, p[1] + oy)
+        d = ImageDraw.Draw(c)
+        d.line([z(g['ende']), z(g['blatt'])], fill=(26, 16, 14, 255), width=4)   # Stiel mit dunklem Rand
+        d.line([z(g['ende']), z(g['blatt'])], fill=(150, 98, 62, 255), width=2)
+        win = lambda v: math.degrees(math.atan2(v[0], v[1]))
+        blatt = Image.new('RGBA', ZELLE); blatt.alpha_composite(SENSENBLATT, (40, 40))
+        ansatz = (40 + SENSE_ANSATZ[0], 40 + SENSE_ANSATZ[1])
+        c.alpha_composite(rotate(blatt, ansatz, win((-g['u'][0], -g['u'][1])) - win(SENSE_STIEL), tuple(round(v) for v in z(g['blatt']))))
+        return c
+
+    def in_zelle(self, im):
+        c = Image.new('RGBA', ZELLE); c.alpha_composite(im, self.zell_versatz()); return c
 
     def kopf_ebene(self, i, haar, hut):
         c = self.new(); self.top(c, i, haar, hut, self.K); return c
@@ -178,16 +244,35 @@ class Schreiten(View):
             if anim == 'gehen' or ruhe:
                 co = amp * math.cos(phase[side] + math.pi)
                 self.put(c, ps['arm_' + side], round(self.SEIT * co / 2), by + round(self.ARMWEG * (1 if self.TIEFE > 0 else -1) * co))
-            else:                                                            # beide Arme schwingen gemeinsam
-                self.put(c, ps['arm_' + side], round(self.SCHWUNG * schwung), by - round(abs(schwung)))
+            # beim Maehen liegen die Arme in der Haende-Ebene (siehe haende_ebene)
         self.put(c, ps['torso'], round(schwung * 0.9), by)                   # Oberkoerper dreht leicht mit
         if kopf: self.top(c, i if amp else None, haar, hut, self.K)
         return c
 
 
+class _SchreitenHaende:
+    pass
+
+
+def _schreiten_haende(self, i, outfit, anim):
+    """Beide Unterarme mit Handschuhen, so gedreht, dass die Haende am Stiel liegen."""
+    c = self.new()
+    if i is None or anim == 'gehen': return self.in_zelle(c)
+    g = self.maeh_geometrie(i, anim); ps = self.koerper[outfit]; m = self.MAEH
+    for side, griff in ((m['oben'], 'oben'), (m['unten'], 'unten')):
+        a = m['arme'][side]
+        c.alpha_composite(self.arm_an(ps['arm_' + side], a['gelenk'], a['hand'], g[griff]))
+    return self.in_zelle(c)
+
+
+Schreiten.haende_ebene = _schreiten_haende
+
+
 class Unten(Schreiten):
     """Streng frontale Ansicht (Blick zur Kamera)."""
     name = 'unten'; W, H = 88, 96
+    MAEH = {'vor': (0.0, 1.0), 'fuss': (46, 91), 'bauch': (46, 67), 'oben': 'r', 'unten': 'l',
+            'arme': {'l': {'gelenk': (33, 61), 'hand': (31, 70)}, 'r': {'gelenk': (57, 61), 'hand': (58, 70)}}}
     OUTFITS = ('karohemd',)
     LEG_TOP, SPLIT_X, KNIE_Y, ARM_TOP = 75, 46, 79, 62
 
@@ -212,6 +297,8 @@ class UntenLinks(Schreiten):
     """Diagonale nach vorne links (die gewaehlte Grundfigur schaut nach links unten).
     Das rechte Bein im Bild ist das kameranahe und liegt vorn."""
     name = 'unten_links'; W, H = 72, 88
+    MAEH = {'vor': (-0.7, 0.7), 'fuss': (35, 81), 'bauch': (32, 57), 'oben': 'r', 'unten': 'l',
+            'arme': {'l': {'gelenk': (24, 51), 'hand': (22, 60)}, 'r': {'gelenk': (48, 51), 'hand': (49, 60)}}}
     LEG_TOP, SPLIT_X, KNIE_Y, ARM_TOP = 64, 35, 70, 52
     TIEFE, SEIT = 2, -1.6
     BEINFOLGE = ('l', 'r')
@@ -248,6 +335,8 @@ class UntenLinks(Schreiten):
 class Hinten(Schreiten):
     """Rueckansicht: die Figur laeuft von der Kamera weg, das vordere Bein rueckt nach oben."""
     name = 'hinten'; W, H = 88, 96
+    MAEH = {'vor': (0.0, -1.0), 'fuss': (45, 91), 'bauch': (45, 60), 'oben': 'l', 'unten': 'r',
+            'arme': {'l': {'gelenk': (33, 62), 'hand': (31, 70)}, 'r': {'gelenk': (56, 62), 'hand': (58, 70)}}}
     LEG_TOP, SPLIT_X, KNIE_Y, ARM_TOP = 75, 45, 79, 63
     TIEFE = -2
 
@@ -272,6 +361,8 @@ class ObenLinks(Schreiten):
     """Diagonale nach hinten links: die Figur laeuft von der Kamera weg nach links oben.
     Das linke Bein im Bild ist das kameranahe und liegt vorn."""
     name = 'oben_links'; W, H = 88, 96
+    MAEH = {'vor': (-0.7, -0.7), 'fuss': (44, 91), 'bauch': (40, 60), 'oben': 'l', 'unten': 'r',
+            'arme': {'l': {'gelenk': (33, 62), 'hand': (31, 70)}, 'r': {'gelenk': (55, 62), 'hand': (56, 70)}}}
     OUTFITS = ('karohemd',)
     LEG_TOP, SPLIT_X, KNIE_Y, ARM_TOP = 75, 44, 79, 63
     TIEFE, SEIT = -2, -1.6
@@ -297,6 +388,8 @@ class ObenLinks(Schreiten):
 class Seite(View):
     """Seitenansicht (Blick nach rechts) mit drehbaren Gelenken: Schulter, Huefte, Knie."""
     name = 'seite'; W, H = 88, 96
+    MAEH = {'vor': (1.0, 0.0), 'fuss': (44, 91), 'bauch': (52, 66),
+            'arme': {'arm': {'gelenk': (43, 55), 'hand': (43, 71)}}}
     LEG_TOP = 75
     HUEFTE, KNIE, SCHULTER = (44, 73), (44, 80), (43, 55)
     SCHRITT, ARMSCHWUNG, KNIEBEUGE = 24, 20, 38
@@ -341,17 +434,29 @@ class Seite(View):
         amp = 0 if ruhe or anim == 'maehen_stand' else 1
         ps = self.koerper[outfit]; c = self.new(); by = amp and self.K[i]; ph = 2 * math.pi * (i or 0) / N
         sh = (self.SCHULTER[0], self.SCHULTER[1] + by)
-        if anim == 'gehen' or ruhe:
-            vorn = -amp * self.ARMSCHWUNG * math.cos(ph); hinten = -vorn       # Arme gegengleich
+        maehen = not (anim == 'gehen' or ruhe)
+        a = self.MAEH['arme']['arm']
+        if maehen:
+            g = self.maeh_geometrie(i, anim)
+            fern = self.arm_an(ps['arm'], a['gelenk'], a['hand'], g['oben'])   # linke Hand am Stielende
         else:
-            vorn = hinten = 28 + 26 * math.sin(2 * math.pi * i / N)            # beide Arme vor dem Koerper
-        c.alpha_composite(shade(rotate(ps['arm'], self.SCHULTER, hinten, sh)))        # hinterer Arm
+            vorn = -amp * self.ARMSCHWUNG * math.cos(ph)                       # Arme gegengleich
+            fern = rotate(ps['arm'], self.SCHULTER, -vorn, sh)
+        c.alpha_composite(shade(fern))                                                # hinterer Arm
         c.alpha_composite(self.leg(ps, ph + math.pi, by, True, amp))                  # hinteres Bein
         c.alpha_composite(self.leg(ps, ph, by, False, amp))
         self.put(c, ps['torso'], 0, by)
         if kopf: self.top(c, i if amp else None, haar, hut, self.K)
-        c.alpha_composite(rotate(ps['arm'], self.SCHULTER, vorn, sh))                 # vorderer Arm
+        if not maehen: c.alpha_composite(rotate(ps['arm'], self.SCHULTER, vorn, sh))  # vorderer Arm
         return c
+
+    def haende_ebene(self, i, outfit, anim):
+        """Der kameranahe Arm liegt vor dem Stiel und greift ihn weiter unten."""
+        c = self.new()
+        if i is None or anim == 'gehen': return self.in_zelle(c)
+        g = self.maeh_geometrie(i, anim); a = self.MAEH['arme']['arm']
+        c.alpha_composite(self.arm_an(self.koerper[outfit]['arm'], a['gelenk'], a['hand'], g['unten']))
+        return self.in_zelle(c)
 
 
 def render(path, views, rows, cell=(96, 108), scale=3, ms=100):
@@ -403,19 +508,15 @@ def render_kompass(path, V, combo, cell=(96, 108), scale=4, ms=100):
     return frames
 
 
-RICHTUNGEN = [('unten', False), ('unten_links', True), ('seite', False), ('oben_links', True),
-              ('hinten', False), ('oben_links', False), ('seite', True), ('unten_links', False)]
-ZELLE = (96, 108)
-
-
 ANIMATIONEN = ['gehen', 'maehen_gehen', 'maehen_stand']       # je 8 Spalten nach der Ruhepose
 
 
 def export_sheets(V, out):
     """Spritesheets fuer Godot: je Ebene ein Blatt, Zeilen = 8 Richtungen (unten, dann gegen den
     Uhrzeigersinn ueber rechts), Spalte 0 = Ruhepose, danach je 8 Spalten pro Animation
-    (siehe ANIMATIONEN). Koerper und Kopf sind getrennte Ebenen, damit Outfit, Frisur und Hut
-    im Spiel einzeln getauscht werden koennen."""
+    (siehe ANIMATIONEN). Ebenen von unten nach oben: Koerper, Werkzeug, Haende, Kopf - so liegen
+    die Haende ueber dem Stiel, und Outfit, Frisur, Hut und Werkzeug lassen sich einzeln tauschen.
+    Blickt die Figur von der Kamera weg, zeichnet das Spiel Werkzeug und Haende unter dem Koerper."""
     os.makedirs(out, exist_ok=True)
     spalten = [(None, 'gehen')] + [(i, a) for a in ANIMATIONEN for i in range(N)]
     def sheet(fn):
@@ -424,11 +525,15 @@ def export_sheets(V, out):
             v = V[name]
             for col, (i, anim) in enumerate(spalten):
                 f = fn(v, i, anim)
+                if f.size != ZELLE: f = v.in_zelle(f)
                 if flip: f = f.transpose(Image.FLIP_LEFT_RIGHT)
-                im.alpha_composite(f, (col * ZELLE[0] + (ZELLE[0] - v.W) // 2, r * ZELLE[1] + ZELLE[1] - 8 - v.FEET))
+                im.alpha_composite(f, (col * ZELLE[0], r * ZELLE[1]))
         return im
     outfits = [o for o in OUTFITS if all(o in v.koerper for v in V.values())]
-    for o in outfits: sheet(lambda v, i, a: v.frame(i, o, kopf=False, anim=a)).save(f'{out}koerper_{o}.png')
+    for o in outfits:
+        sheet(lambda v, i, a: v.frame(i, o, kopf=False, anim=a)).save(f'{out}koerper_{o}.png')
+        sheet(lambda v, i, a: v.haende_ebene(i, o, a)).save(f'{out}haende_{o}.png')
+    sheet(lambda v, i, a: v.werkzeug_ebene(i, a)).save(f'{out}werkzeug_sense.png')
     for f in FRISUREN:
         # der Kopf wippt nur mit, wenn die Beine gehen
         kopf = lambda v, i, a, hut: v.kopf_ebene(None if a == 'maehen_stand' else i, f, hut)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://deisegwnsk4ys"
-path="res://.godot/imported/sense_drehung.png-32fa5de5414e8fdd651b207604b91d62.ctex"
+uid="uid://citu6wbyg01tt"
+path="res://.godot/imported/werkzeug_sense.png-9d68a956412950902747e5ec68316970.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/werkzeug/sense_drehung.png"
-dest_files=["res://.godot/imported/sense_drehung.png-32fa5de5414e8fdd651b207604b91d62.ctex"]
+source_file="res://assets/character/puppe/sheets/werkzeug_sense.png"
+dest_files=["res://.godot/imported/werkzeug_sense.png-9d68a956412950902747e5ec68316970.ctex"]
 
 [params]
 
