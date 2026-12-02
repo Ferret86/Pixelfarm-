@@ -113,7 +113,9 @@ func _wetter(delta: float) -> void:
 	_boden_rect.material.set_shader_parameter("wolken_staerke", 0.16 + 0.14 * regen)
 	_wasser.material.set_shader_parameter("regen", regen)
 	for pf in _pfuetzen:
-		pf.material.set_shader_parameter("fuelle", smoothstep(0.15, 0.9, naesse))
+		var fuelle := smoothstep(0.15, 0.9, naesse)
+		pf.visible = fuelle > 0.03                                 # trockene Pfuetze samt Spiegelbild ausblenden
+		pf.material.set_shader_parameter("fuelle", fuelle)
 		pf.material.set_shader_parameter("regen", regen)
 
 
