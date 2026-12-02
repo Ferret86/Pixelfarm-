@@ -74,7 +74,8 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 | Pfützen | wachsen bei Regen von der Mitte aus, zeigen Tropfenringe und spiegeln die Figur; trocknen danach langsam |
 | Nasser Boden | Wiese wird bei Regen dunkler und satter |
 | Wasser | Tiefenverlauf, wandernde Wellen, Glitzern, atmender Uferschaum |
-| Gras und Blumen im Wind | Böen laufen als Welle über die Wiese; Halme biegen sich weg, wenn die Figur hindurchläuft |
+| Dichte Wiese im Wind | Grasbüschel auf verwackeltem Raster mit dichten Stellen und Lichtungen; Böen laufen als Welle über die Wiese |
+| Gras reagiert auf die Figur | Halme in der Nähe werden zur Seite gedrückt und niedergetreten und rascheln, solange die Figur läuft (im Shader, ein gemeinsames Material für alle Pflanzen) |
 | Wolkenschatten | ziehen langsam über die Wiese |
 | Blütenblätter | treiben mit dem Wind durchs Bild |
 | Tag-Nacht-Verlauf | Morgenrot, Tag, Abendrot, Nacht |
@@ -85,6 +86,8 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 ### Gemalte Grafiken der Umgebung
 
 ![Testszene in Godot](vorschau/godot-test.png)
+
+![Figur läuft durch dichtes Gras](vorschau/godot-gras.gif)
 
 Pflanzen und Gegenstände liegen in `game/assets/welt/` und stammen aus demselben SpriteCook-Modell wie die Spielfigur (`pixel-engine-image-v1`). Es zeichnet exakt in Zielgröße bis 128 Pixel und kostet 6 Credits pro Bild; der Pixel-Stil passt zur Figur. Dieses Modell ist der Standard für Umgebungsgrafiken.
 

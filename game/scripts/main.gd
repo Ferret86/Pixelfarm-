@@ -8,6 +8,8 @@ const TAGESLAENGE := 90.0                      # Sekunden fuer einen vollen Tag 
 const TEICH_POS := Vector2(40, 30)
 const TEICH_GROESSE := Vector2(240, 130)
 const WELT := "res://assets/welt/"
+const PFUETZEN := [[Vector2(-125, 78), Vector2(72, 34)], [Vector2(-30, 96), Vector2(46, 22)],
+	[Vector2(-210, 20), Vector2(54, 26)], [Vector2(120, -70), Vector2(64, 30)], [Vector2(300, 60), Vector2(58, 28)]]
 
 var player: CharacterBody2D
 var tageszeit := 0.30                          # 0 = Mitternacht, 0.5 = Mittag
@@ -28,7 +30,8 @@ var _regen_spritzer: CPUParticles2D
 var _modulate: CanvasModulate
 var _licht: PointLight2D
 var _gluehen: CPUParticles2D
-var _halme: Array[Sprite2D] = []
+var _wind_material: ShaderMaterial
+var _bewegung := 0.0
 var _seerosen_liste: Array[Sprite2D] = []
 var _schaum: ColorRect
 
@@ -88,13 +91,10 @@ func _process(delta: float) -> void:
 			sp.sprites[i].frame_coords = quellen[i].frame_coords
 	for i in _seerosen_liste.size():                               # Seerosen wippen sanft auf dem Wasser
 		_seerosen_liste[i].offset.y = roundf(sin(Time.get_ticks_msec() / 700.0 + i * 2.0))
-	# Halme biegen sich weg, wenn die Figur hindurchlaeuft
-	for h in _halme:
-		var d: Vector2 = h.global_position - player.global_position
-		var ziel := 0.0
-		if d.length() < 14.0:
-			ziel = clampf(signf(d.x) * (14.0 - d.length()) / 14.0, -1.0, 1.0) * 0.6
-		h.skew = lerpf(h.skew, ziel, 10.0 * delta)
+	# Gras reagiert im Shader auf die Figur: Position und Bewegung einmal pro Bild uebergeben
+	_wind_material.set_shader_parameter("spieler", player.global_position)
+	_bewegung = lerpf(_bewegung, 1.0 if player.velocity.length() > 5.0 else 0.0, 8.0 * delta)
+	_wind_material.set_shader_parameter("bewegung", _bewegung)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -143,8 +143,7 @@ func _wetter(delta: float) -> void:
 
 
 func _pfuetzen_anlegen() -> void:
-	var daten := [[Vector2(-125, 78), Vector2(72, 34)], [Vector2(-30, 96), Vector2(46, 22)],
-		[Vector2(-210, 20), Vector2(54, 26)], [Vector2(120, -70), Vector2(64, 30)], [Vector2(300, 60), Vector2(58, 28)]]
+	var daten := PFUETZEN
 	for i in daten.size():
 		var pf := ColorRect.new()
 		pf.position = daten[i][0]
@@ -289,31 +288,54 @@ func _spiegelbild(flaeche: ColorRect) -> void:
 
 
 func _pflanzen() -> void:
-	# Heimische Wiesenpflanzen, zufaellig verteilt; Grasbueschel sind am haeufigsten.
+	# Dichte Wiese aus heimischen Pflanzen. Grasbueschel stehen auf einem leicht verwackelten Raster;
+	# ein Rauschen sorgt fuer dichte Stellen und lichtere Flecken. Dazwischen hohe Graeser und Blumen.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var wind := _shader("res://shaders/wind.gdshader")
-	var arten := [["gras_buschel", 5.0], ["gras_hoch", 1.6], ["klee", 1.2], ["gaensebluemchen", 1.2], ["loewenzahn", 0.9], ["mohn", 0.7]]
+	_wind_material = _shader("res://shaders/wind.gdshader")
+	var gras: Texture2D = load(WELT + "gras_buschel.png")
+	var arten := [["gras_hoch", 1.6], ["klee", 1.2], ["gaensebluemchen", 1.2], ["loewenzahn", 0.9], ["mohn", 0.7]]
 	var texturen: Array[Texture2D] = []
 	var gewichte := PackedFloat32Array()
 	for a in arten:
 		texturen.append(load(WELT + a[0] + ".png"))
 		gewichte.append(a[1])
-	var mitte := TEICH_POS + TEICH_GROESSE / 2.0
-	for i in 230:
+	var dichte := FastNoiseLite.new()
+	dichte.seed = 3
+	dichte.frequency = 0.012
+	var schritt := 15
+	for gy in range(-270, 340, schritt):
+		for gx in range(-430, 530, schritt):
+			var p := Vector2(gx + rng.randf_range(-5, 5), gy + rng.randf_range(-5, 5))
+			if dichte.get_noise_2dv(p) < -0.02 or _im_wasser(p):
+				continue                                           # lichte Stelle oder Wasser
+			_pflanze(gras, p, rng)
+	for i in 260:
 		var p := Vector2(rng.randf_range(-430, 530), rng.randf_range(-270, 340))
-		var e := (p - Vector2(0, 8) - mitte) / (TEICH_GROESSE / 2.0 + Vector2(22, 20))
-		if e.length() < 1.0:
-			continue                                               # nichts im Teich
-		var s := Sprite2D.new()
-		s.texture = texturen[rng.rand_weighted(gewichte)]
-		s.centered = false
-		s.offset = Vector2(-s.texture.get_width() / 2.0, -s.texture.get_height())
-		s.position = p.round()
-		s.flip_h = rng.randf() < 0.5
-		s.material = wind
-		_welt.add_child(s)
-		_halme.append(s)
+		if not _im_wasser(p):
+			_pflanze(texturen[rng.rand_weighted(gewichte)], p, rng)
+
+
+func _pflanze(tex: Texture2D, p: Vector2, rng: RandomNumberGenerator) -> void:
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.centered = false
+	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
+	s.position = p.round()
+	s.flip_h = rng.randf() < 0.5
+	s.material = _wind_material                                    # ein gemeinsames Material fuer alle
+	_welt.add_child(s)
+
+
+func _im_wasser(p: Vector2) -> bool:
+	var e := (p - Vector2(0, 8) - (TEICH_POS + TEICH_GROESSE / 2.0)) / (TEICH_GROESSE / 2.0 + Vector2(22, 20))
+	if e.length() < 1.0:
+		return true
+	for pf in PFUETZEN:
+		var m: Vector2 = pf[0] + pf[1] / 2.0
+		if ((p - Vector2(0, 6) - m) / (pf[1] / 2.0 + Vector2(6, 6))).length() < 1.0:
+			return true
+	return false
 
 
 func _seerosen(pos: Vector2) -> void:
