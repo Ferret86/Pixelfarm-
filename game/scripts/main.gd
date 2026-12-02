@@ -38,6 +38,7 @@ func _ready() -> void:
 	add_child(_welt)
 	_pflanzen()
 	_laterne(Vector2(-20, 20))
+	_objekt("res://assets/welt/kirschbaum.png", Vector2(-150, 8), 6.0)
 	player = Player.new()
 	player.position = Vector2(-60, 10)
 	_welt.add_child(player)
@@ -316,6 +317,29 @@ func _blume_textur(farbe: Color) -> ImageTexture:
 		img.set_pixelv(p, farbe)
 	img.set_pixel(3, 2, Color8(250, 180, 60))
 	return ImageTexture.create_from_image(img)
+
+
+## Stellt eine gemalte Grafik in die Welt: Ursprung unten in der Mitte, damit Figur und Objekt
+## sich richtig ueberdecken; radius > 0 legt ein rundes Hindernis an den Fuss (z. B. Baumstamm).
+func _objekt(pfad: String, pos: Vector2, radius := 0.0) -> Sprite2D:
+	var tex: Texture2D = load(pfad)
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.centered = false
+	var inhalt := tex.get_image().get_used_rect()               # leeren Rand der Grafik ignorieren
+	s.offset = Vector2(-(inhalt.position.x + inhalt.size.x / 2.0), -float(inhalt.end.y))
+	s.position = pos
+	_welt.add_child(s)
+	if radius > 0.0:
+		var body := StaticBody2D.new()
+		var shape := CollisionShape2D.new()
+		var kreis := CircleShape2D.new()
+		kreis.radius = radius
+		shape.shape = kreis
+		shape.position = Vector2(0, -3)
+		body.add_child(shape)
+		s.add_child(body)
+	return s
 
 
 func _laterne(pos: Vector2) -> void:

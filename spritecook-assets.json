@@ -262,5 +262,11 @@
     "sha12": "91f3ef426720",
     "label": "Puppe Quelle: oben_links/mit_hut",
     "file": "game/assets/character/puppe/quelle/oben_links/mit_hut.png"
+  },
+  {
+    "asset_id": "4eadc558-495e-4deb-95b5-88f7adb2cc02",
+    "sha12": "5047b926c74e",
+    "label": "Welt: Kirschbaum",
+    "file": "game/assets/welt/kirschbaum.png"
   }
 ]

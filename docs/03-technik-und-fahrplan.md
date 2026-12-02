@@ -84,6 +84,10 @@ In der Testszene (`game/scripts/main.gd`, Shader in `game/shaders/`) laufen bere
 
 Gras, Blumen, Laterne, Wiese und Teich sind dabei Platzhalter, die im Code erzeugt werden. Die Effekte bleiben, die Platzhalter werden später durch gemalte SpriteCook-Grafiken ersetzt.
 
+**Erste gemalte Grafik:** ein Kirschbaum (`game/assets/welt/kirschbaum.png`), erzeugt mit demselben SpriteCook-Modell wie die Spielfigur (`pixel-engine-image-v1`, zeichnet exakt in Zielgröße bis 128 Pixel, 6 Credits pro Bild). Der Pixel-Stil passt zur Figur; dieses Modell ist deshalb der Standard für Umgebungsgrafiken.
+
+![Kirschbaum in Godot](vorschau/godot-kirschbaum.png)
+
 **Noch nicht umgesetzt:** Schnee, Nebel, Gewitter, Lichtstrahlen, Spiegelung von Gegenständen, Fußspuren und Staub, Normal Maps.
 
 ---
